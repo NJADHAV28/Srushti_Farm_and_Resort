@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design tokens ─────────────────────────────────────────────── */
+:root {
+  --bg: 255 248 245;        /* blush white */
+  --surface: 255 255 255;   /* white cards */
+  --paper: 255 229 222;     /* #FFE5DE blush bands */
+  --ink: 53 16 22;          /* #351016 deep wine */
+  --muted: 112 78 82;
+  --line: 53 16 22;         /* wine, used with low alpha */
+  --accent: 165 46 54;      /* #A52E36 (AA on blush) */
+  --glass: 255 248 245;
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --bg: 30 10 14;
+  --surface: 44 16 21;
+  --paper: 53 16 22;
+  --ink: 255 229 222;
+  --muted: 214 170 162;
+  --line: 255 178 157;
+  --accent: 255 128 106;
+  --glass: 44 16 21;
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: auto; /* Lenis handles smoothing */
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body {
+  @apply bg-bg font-sans text-ink antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss01', 'cv11';
+}
+/* Devanagari needs a little more line height */
+:lang(mr) { line-height: 1.7; }
+:lang(mr) .h-display { line-height: 1.15; letter-spacing: 0; }
+
+::selection { background: rgb(var(--accent) / 0.25); }
+
+:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-10; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent; }
+  .h-display { @apply font-serif font-normal leading-[1.08] tracking-[-0.01em]; }
+  .italic-accent { @apply font-serif; }
+  .glass {
+    background: rgb(var(--glass) / 0.72);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+    border: 1px solid rgb(var(--line) / 0.1);
+  }
+  .glass-dark {
+    background: rgb(36 9 14 / 0.55);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgb(255 255 255 / 0.16);
+  }
+  .card { @apply rounded-lg border border-ink/10 bg-surface; }
+  .btn {
+    @apply relative inline-flex select-none items-center justify-center gap-2 rounded-md px-6 py-3 text-sm font-semibold transition-[background,color,box-shadow,transform,border-color] duration-300 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply btn bg-wine-900 text-cream-50 hover:bg-wine-800; }
+  [data-theme='dark'] .btn-primary { @apply bg-blush-200 text-wine-950 hover:bg-blush-100; }
+  .btn-clay { @apply btn bg-coral-500 text-cream-50 hover:bg-coral-600 hover:shadow-glow; }
+  .btn-cream { @apply btn bg-cream-50 text-wine-950 hover:bg-white; }
+  .btn-ghost { @apply btn border border-white/40 text-white hover:bg-white/10; }
+  .btn-outline { @apply btn border border-ink/20 text-ink hover:border-ink hover:bg-ink hover:text-bg; }
+  /* Legacy names (admin console) */
+  .btn-gold { @apply btn-clay; }
+  .btn-forest { @apply btn-primary; }
+  /* Circle arrow that sits at the end of pill buttons */
+  .btn-dot { @apply ml-1 inline-grid place-items-center transition-transform duration-200 group-hover:translate-x-0.5; }
+  .input {
+    @apply w-full rounded-md border border-ink/20 bg-surface px-4 py-3 text-[15px] text-ink transition placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
+  }
+  .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded border border-ink/10 px-3 py-1 text-xs font-medium; }
+  .section { @apply py-20 sm:py-24; }
+  .rule { @apply h-px w-full bg-ink/10; }
+}
+
+/* Grain overlay for a filmic feel */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+}
+
+/* Ken Burns (used when no hero video is available) */
+@keyframes kenburns {
+  0% { transform: scale(1.04) translate3d(0, 0, 0); }
+  100% { transform: scale(1.16) translate3d(-2%, -1.5%, 0); }
+}
+.kenburns { animation: kenburns 9s ease-out both; }
+
+/* Arch image mask */
+.arch { border-radius: 999px 999px 2rem 2rem; }
+
+
+/* Menu book */
+.book-page { backface-visibility: hidden; transform-style: preserve-3d; }
+.leader { background-image: radial-gradient(circle, rgb(var(--ink) / 0.3) 1px, transparent 1.2px); background-size: 6px 6px; background-position: bottom; background-repeat: repeat-x; }
+
+/* Hide scrollbar on horizontal pill rows */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hide the browser scrollbar (page still scrolls with wheel, touch and keyboard) */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }

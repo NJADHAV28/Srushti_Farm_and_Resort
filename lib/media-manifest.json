@@ -1,0 +1,47 @@
+{
+  "/media/photos/exterior/srushti-entrance.webp": {
+    "width": 1280,
+    "height": 963,
+    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAQCdASoQAAwAA4BaJZACdAEOsTCGAP7GYqEhOJNcr482Tq2hm8fupLJa5QI69PfFuwFhZvonKRmnhx4oKnG6CeK4VMPlIugwAA=="
+  },
+  "/media/photos/rooms/garden-view-bedroom.webp": {
+    "width": 1280,
+    "height": 960,
+    "blurDataURL": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoQAAwAA4BaJQBOgCFfxezwQIAA/ux+TRfRq4N5ccG/9yeieDJwcdJpl/4YI1anm3C35YksbpKmOShNGR8v7IsSwAA="
+  },
+  "/media/photos/rooms/orchard-bedroom.webp": {
+    "width": 1280,
+    "height": 960,
+    "blurDataURL": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAACwAQCdASoQAAwAA4BaJQBOgCHMjhiQAP7CjwxdHKL3MzVPEj6fm3rG7G/APFhGtYL+jy/jep0pTIsYl6DxKJ6Bx8FR7qhQD7ICFIJ8nCFj49wAAAA="
+  },
+  "/media/photos/rooms/family-hall.webp": {
+    "width": 1280,
+    "height": 960,
+    "blurDataURL": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoQAAwAA4BaJQBOgCPvr9kr7K4AAP7lNIrfuo1LBwXkiNF6ds19qugcROagb0HTV7LVi7/9TsfOiJitlXdz2XTEWGy8YwAA"
+  },
+  "/media/photos/pool/swimming-pool.webp": {
+    "width": 1280,
+    "height": 960,
+    "blurDataURL": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAAAQAgCdASoQAAwAA4BaJbACdAD0PN7FhAgAAP6cAjyYiMUBsekRmleLvEBbldSlLWmd7X1QXcx3Kr/IUfS6o2uXa+dzbZmX2f6PraT7l21rh/r5gAA="
+  },
+  "/media/photos/dining/jhula-pavilion.webp": {
+    "width": 963,
+    "height": 1280,
+    "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoJAAwAA4BaJZQCdAEOu/6Tc2AA/umSOwkTtZbdavtMHRTgWe4cOxlfoHbfCfg8rfhWCilvxwLGL6n3AAA="
+  },
+  "/media/photos/dining/party-pavilion.webp": {
+    "width": 960,
+    "height": 1280,
+    "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADQAQCdASoJAAwAA4BaJYwCdAEO4bDWAAD+6ezcYtHx8hKJ7Iaux/SuRUtQvFPmFvxZrXPePg01QzuYPb8sQcAA"
+  },
+  "/media/photos/lawn/garden-cottages.webp": {
+    "width": 1280,
+    "height": 960,
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoQAAwAA4BaJagCdAC9AcS17AAA/ta1KIG9ZB7YoCDAjlMrpE8JqTqlrVaXDrZ1wMcRd2H7dRNhGMeq1KGhU5o6EEM76ZFYUWPqYAAA"
+  },
+  "/media/photos/lawn/pavilion-garden.webp": {
+    "width": 1280,
+    "height": 960,
+    "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoQAAwAA4BaJQBdgBQ7K2ZnXAD3QcHOt6t2F77FjbuR2rqwKCdkKrtJCtLt4w5sQbAgY0PeiUZH02dvCGQzNAAA"
+  }
+}

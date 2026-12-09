@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env*.local
+*.tsbuildinfo
+.vercel
+/media-source
+npm-debug.log*
+.DS_Store
+
+# built-in local database + generated dev secrets
+/.data

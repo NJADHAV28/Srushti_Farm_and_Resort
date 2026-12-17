@@ -167,7 +167,7 @@ export const menuItemSchema = z.object({
   nameMr: cleanText(120).optional().default(''),
   description: cleanText(240).optional().default(''),
   descriptionMr: cleanText(360).optional().default(''),
-  category: z.enum(['starters', 'main_course', 'breads', 'desserts', 'beverages', 'breakfast']),
+  category: z.enum(['thali', 'starters', 'main_course', 'breads', 'desserts', 'beverages', 'breakfast']),
   price: z.number().int().min(0).max(100_000),
   isVeg: z.boolean(),
   imageUrl: z.union([z.literal(''), mediaUrl]).optional().default(''),

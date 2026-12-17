@@ -87,7 +87,7 @@ export default async function SiteLayout({ children, params }: Props) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
         <SmoothScroll />
         <ScrollProgress />
-        <Navbar />
+        <Navbar contact={contact} />
         <main id="main">{children}</main>
         <Footer contact={contact} lang={lang} />
         <WhatsAppFab number={contact.whatsapp} />

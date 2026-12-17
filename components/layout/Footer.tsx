@@ -4,6 +4,7 @@ import { getDictionary, localePath, type Locale } from '@/lib/i18n';
 import type { Contact } from '@/lib/types';
 import { Icon, WhatsAppGlyph } from '@/components/ui/Icon';
 import { LanguageToggle } from '@/components/i18n/LanguageToggle';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Footer({ contact, lang }: { contact: Contact; lang: Locale }) {
   const t = getDictionary(lang);
@@ -32,7 +33,7 @@ export function Footer({ contact, lang }: { contact: Contact; lang: Locale }) {
             <p className="font-serif text-3xl">Srushti</p>
             <p className="mt-1 text-sm text-blush-300">{SITE.marathiName}</p>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-cream-100/70">{t.footer.tagline}</p>
-            <LanguageToggle tone="light" className="mt-6 w-fit" />
+            <div className="mt-6 flex items-center gap-2"><LanguageToggle tone="light" className="w-fit" /><ThemeToggle className="text-cream-100" /></div>
             </div>
           </div>
           <div>

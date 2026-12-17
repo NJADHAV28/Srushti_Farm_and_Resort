@@ -87,7 +87,7 @@ export function MenuBook({ items }: { items: MenuItem[] }) {
             </nav>
 
             {/* Right page: turns in 3D */}
-            <div className="relative min-h-[460px] bg-cream-50 text-charcoal-900 dark:bg-[#ffe5de]">
+            <div className="relative min-h-[460px] bg-cream-50 text-charcoal-900 dark:bg-[#f7ecde]">
               <AnimatePresence mode="wait" initial={false} custom={dir}>
                 <motion.div
                   key={`${cat}-${diet}`}

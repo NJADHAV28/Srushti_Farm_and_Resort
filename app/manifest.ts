@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: 'Srushti',
     start_url: '/',
     display: 'standalone',
-    background_color: '#fff8f5',
-    theme_color: '#351016',
+    background_color: '#fbf6ee',
+    theme_color: '#43250c',
     icons: [
       { src: '/icon.png', sizes: '256x256', type: 'image/png' },
       { src: '/apple-icon.png', sizes: '180x180', type: 'image/png' },

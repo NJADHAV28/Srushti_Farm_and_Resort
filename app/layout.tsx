@@ -1,14 +1,17 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Manrope, Mukta, Tiro_Devanagari_Marathi } from 'next/font/google';
+import { Cinzel, Cormorant_Garamond, Fraunces, Manrope, Mukta, Tiro_Devanagari_Marathi } from 'next/font/google';
 import { siteUrl as siteUrlFromEnv } from '@/lib/placeholder';
 import './globals.css';
 
 // Latin display + body, and Devanagari companions. Each CSS font stack lists both, so Marathi
 // glyphs automatically fall through to the Devanagari face.
-const display = Fraunces({ subsets: ['latin'], style: ['normal', 'italic'], axes: ['SOFT', 'WONK', 'opsz'], variable: '--font-display', display: 'swap' });
+const display = Fraunces({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
+// Header / hero lettering: classic capitals (SRUSHTI · FARM & RESORT) and an italic for "Stay • Relax • Enjoy".
+const caps = Cinzel({ subsets: ['latin'], weight: ['600'], variable: '--font-caps', display: 'swap' });
+const script = Cormorant_Garamond({ subsets: ['latin'], weight: ['500'], style: ['italic'], variable: '--font-script', display: 'swap' });
 const body = Manrope({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
-const displayMr = Tiro_Devanagari_Marathi({ subsets: ['devanagari'], weight: '400', style: ['normal', 'italic'], variable: '--font-display-mr', display: 'swap', preload: false });
-const bodyMr = Mukta({ subsets: ['devanagari'], weight: ['400', '500', '600', '700'], variable: '--font-body-mr', display: 'swap', preload: false });
+const displayMr = Tiro_Devanagari_Marathi({ subsets: ['devanagari'], weight: '400', variable: '--font-display-mr', display: 'swap', preload: false });
+const bodyMr = Mukta({ subsets: ['devanagari'], weight: ['400', '600'], variable: '--font-body-mr', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrlFromEnv()),
@@ -20,8 +23,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f3eee3' },
-    { media: '(prefers-color-scheme: dark)', color: '#141810' },
+    { media: '(prefers-color-scheme: light)', color: '#43250c' },
+    { media: '(prefers-color-scheme: dark)', color: '#1f1308' },
   ],
 };
 
@@ -30,7 +33,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('sfr-theme');if(
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${displayMr.variable} ${bodyMr.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${caps.variable} ${script.variable} ${body.variable} ${displayMr.variable} ${bodyMr.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

@@ -49,7 +49,7 @@ export default async function BookingPage({ params }: Props) {
   const cancellation = lang === 'mr' && settings.policies.cancellationMr ? settings.policies.cancellationMr : settings.policies.cancellation;
 
   return (
-    <section className="container-x min-h-[80vh] pb-24 pt-32">
+    <section className="container-x min-h-[80vh] pb-24 pt-12">
       <div className="mx-auto max-w-2xl">
         <div className={`rounded-4xl p-8 sm:p-10 ${TONE[b.status] ?? TONE.pending_payment}`}>
           <p className="text-xs font-semibold uppercase tracking-widest2 opacity-70">{t.bookingId}</p>

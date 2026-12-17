@@ -248,7 +248,7 @@ export function Booking({
                       {addons.map((a) => (
                         <label key={a.id} className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-ink/10 px-4 py-3 text-sm transition has-[:checked]:border-wine-700 has-[:checked]:bg-blush-200/50 dark:has-[:checked]:bg-wine-800">
                           <span className="flex items-center gap-3">
-                            <input type="checkbox" className="h-4 w-4 accent-[#2f3a22]" checked={form.addons.includes(a.id)} onChange={(e) => set('addons', e.target.checked ? [...form.addons, a.id] : form.addons.filter((x) => x !== a.id))} />
+                            <input type="checkbox" className="h-4 w-4 accent-[#4f2d0e]" checked={form.addons.includes(a.id)} onChange={(e) => set('addons', e.target.checked ? [...form.addons, a.id] : form.addons.filter((x) => x !== a.id))} />
                             {lang === 'mr' && a.labelMr ? a.labelMr : a.label}
                           </span>
                           <span className="tabular-nums text-muted">{formatINR(a.pricePerPerson)}</span>

@@ -1,31 +1,23 @@
 'use client';
 import { useEffect } from 'react';
 import Lenis from 'lenis';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 /**
  * Light Lenis smooth scrolling for mouse / trackpad only.
  *  • Touch devices keep native scrolling (fastest and most natural on phones).
  *  • Low smoothing (lerp 0.14) so the page follows the wheel closely instead of "floating".
- *  • Driven by GSAP's ticker so ScrollTrigger (room tour pin) stays perfectly in sync.
+ *  • Lenis runs its own animation frame loop (no GSAP needed).
  *  • Disabled for prefers-reduced-motion.
  */
 export function SmoothScroll() {
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const touch = matchMedia('(pointer: coarse)').matches;
 
     let lenis: Lenis | null = null;
-    let tick: ((time: number) => void) | null = null;
     if (!reduce && !touch) {
-      lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1, smoothWheel: true, syncTouch: false });
+      lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, autoRaf: true });
       (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
-      lenis.on('scroll', ScrollTrigger.update);
-      tick = (time: number) => lenis!.raf(time * 1000);
-      gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
     }
 
     // Section links (#tour, /#tour, /mr#tour) glide to the section when it is on this page.
@@ -38,7 +30,7 @@ export function SmoothScroll() {
       const el = document.getElementById(decodeURIComponent(url.hash.slice(1)));
       if (!el) return;
       e.preventDefault();
-      if (lenis) lenis.scrollTo(el, { offset: -80, duration: 1.1 });
+      if (lenis) lenis.scrollTo(el, { offset: -(document.querySelector("header")?.getBoundingClientRect().height ?? 96) - 8, duration: 1.1 });
       else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       history.replaceState(null, '', url.hash);
     };
@@ -46,7 +38,6 @@ export function SmoothScroll() {
 
     return () => {
       document.removeEventListener('click', onClick);
-      if (tick) gsap.ticker.remove(tick);
       lenis?.destroy();
       delete (window as unknown as { __lenis?: Lenis }).__lenis;
     };

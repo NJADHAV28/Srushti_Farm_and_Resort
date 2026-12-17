@@ -4,25 +4,25 @@
 
 /* ── Design tokens ─────────────────────────────────────────────── */
 :root {
-  --bg: 255 248 245;        /* blush white */
-  --surface: 255 255 255;   /* white cards */
-  --paper: 255 229 222;     /* #FFE5DE blush bands */
-  --ink: 53 16 22;          /* #351016 deep wine */
-  --muted: 112 78 82;
-  --line: 53 16 22;         /* wine, used with low alpha */
-  --accent: 165 46 54;      /* #A52E36 (AA on blush) */
-  --glass: 255 248 245;
+  --bg: 251 246 238;        /* warm cream page */
+  --surface: 255 253 248;   /* cards */
+  --paper: 247 236 222;     /* #F7ECDE cream bands */
+  --ink: 58 31 10;          /* #3A1F0A deep brown */
+  --muted: 118 96 74;
+  --line: 79 45 14;         /* brown, used with low alpha */
+  --accent: 122 74 34;      /* #7A4A22 (AA on cream) */
+  --glass: 251 246 238;
   color-scheme: light;
 }
 [data-theme='dark'] {
-  --bg: 30 10 14;
-  --surface: 44 16 21;
-  --paper: 53 16 22;
-  --ink: 255 229 222;
-  --muted: 214 170 162;
-  --line: 255 178 157;
-  --accent: 255 128 106;
-  --glass: 44 16 21;
+  --bg: 31 19 8;
+  --surface: 43 28 14;
+  --paper: 54 34 15;
+  --ink: 247 236 222;
+  --muted: 206 184 156;
+  --line: 223 192 142;
+  --accent: 223 192 142;
+  --glass: 43 28 14;
   color-scheme: dark;
 }
 
@@ -63,7 +63,7 @@ body {
     border: 1px solid rgb(var(--line) / 0.1);
   }
   .glass-dark {
-    background: rgb(36 9 14 / 0.55);
+    background: rgb(38 20 5 / 0.55);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     backdrop-filter: blur(18px) saturate(140%);
     border: 1px solid rgb(255 255 255 / 0.16);
@@ -133,3 +133,6 @@ body {
 /* Hide the browser scrollbar (page still scrolls with wheel, touch and keyboard) */
 html { scrollbar-width: none; -ms-overflow-style: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Section jumps land below the sticky header */
+section[id] { scroll-margin-top: 104px; }

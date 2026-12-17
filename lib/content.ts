@@ -10,6 +10,11 @@ export const SITE = {
   name: 'Srushti Farm & Resort',
   shortName: 'Srushti Farm',
   marathiName: 'सृष्टी फार्म हाउस',
+  /** Shown in the top bar when no phone is saved in Admin → Prices & info → Contact. */
+  phones: ['9921628241', '9923178241'],
+  /** Social pages for the top-bar icons (Instagram comes from Admin → Contact). */
+  facebook: '',
+  youtube: '',
   tagline: 'A private farmhouse escape in the heart of rural Kolhapur',
   description:
     'Srushti Farm & Resort in Hanbarwadi, Maharashtra — a private farmhouse with a swimming pool, landscaped gardens, a celebration pavilion and home-style Maharashtrian food. Group stays from ₹6,000 per night for up to 10 guests.',
@@ -50,6 +55,7 @@ export const AMENITIES = [
 ] as const;
 
 export const MENU_CATEGORIES = [
+  { id: 'thali', label: 'Thali' },
   { id: 'starters', label: 'Starters' },
   { id: 'main_course', label: 'Main Course' },
   { id: 'breads', label: 'Breads' },
@@ -125,23 +131,20 @@ export const DEFAULT_GALLERY: GalleryImage[] = [
 
 export const DEFAULT_MENU: MenuItem[] = (
   [
-    ['Kanda Bhaji', 'Crispy onion fritters with green chutney', 'starters', 120, true],
-    ['Paneer Tikka', 'Clay-oven paneer, peppers and onion, mint dip', 'starters', 240, true],
-    ['Chicken Sukka', 'Dry Kolhapuri-spiced chicken with coconut', 'starters', 280, false],
-    ['Pithla Bhakri Plate', 'Gram-flour pithla, jowar bhakri, thecha & onion', 'main_course', 180, true],
-    ['Paneer Butter Masala', 'Cottage cheese in a rich tomato-butter gravy', 'main_course', 260, true],
-    ['Kolhapuri Chicken (Tambda Rassa)', 'Fiery red Kolhapuri chicken curry', 'main_course', 340, false],
-    ['Jowar Bhakri', 'Hand-patted sorghum flatbread', 'breads', 30, true],
-    ['Butter Roti', 'Whole-wheat tandoor roti with butter', 'breads', 30, true],
-    ['Gulab Jamun (2 pcs)', 'Warm milk dumplings in cardamom syrup', 'desserts', 90, true],
-    ['Shrikhand', 'Saffron-cardamom hung curd', 'desserts', 110, true],
-    ['Masala Chai', 'Ginger-cardamom tea', 'beverages', 30, true],
-    ['Solkadhi', 'Kokum & coconut milk digestive', 'beverages', 60, true],
-    ['Kanda Poha', 'Flattened rice with onion, peanuts and lemon', 'breakfast', 70, true],
-    ['Misal Pav', 'Spicy sprout curry with farsan and pav', 'breakfast', 110, true],
+    ['Mutton Thali', 'मटण थाळी', 'Mutton plate, chicken plate, egg curry, tambda & pandhra rassa, solkadhi, 3 chapati, rice (unlimited)', 'मटण प्लेट, चिकन प्लेट, अंडा करी, तांबडा-पांढरा रस्सा, सोलकढी, ३ चपाती, राईस (अनलिमिटेड)', 'thali', 300, false],
+    ['Chicken Thali', 'चिकन थाळी', 'Chicken plate, egg curry, tambda & pandhra rassa, solkadhi, 3 chapati, rice (unlimited)', 'चिकन प्लेट, अंडा करी, तांबडा-पांढरा रस्सा, सोलकढी, ३ चपाती, राईस (अनलिमिटेड)', 'thali', 250, false],
+    ['Shahakari (Veg) Thali', 'शाहकारी थाळी', 'Paneer plate, mix bhaji / akkha masoor, dal tadka, solkadhi, shrikhand (1 vati), papad, 3 chapati, rice (unlimited)', 'पनीर प्लेट, मिक्स भाजी / अख्खा मसूर, डाल तडका, सोलकढी, श्रीखंड (१ वाटी), पापड, ३ चपाती, राईस (अनलिमिटेड)', 'thali', 250, true],
+    ['Tea', 'चहा', '', '', 'breakfast', 10, true],
+    ['Coffee', 'कॉफी', '', '', 'breakfast', 20, true],
+    ['Poha', 'पोहे', '', '', 'breakfast', 30, true],
+    ['Upma', 'उपमा', '', '', 'breakfast', 30, true],
+    ['Vada Pav', 'वडा पाव', '', '', 'breakfast', 25, true],
+    ['Kanda Bhaji', 'कांदा भजी', '', '', 'breakfast', 25, true],
+    ['Udid Vada', 'उडीद वडा', '', '', 'breakfast', 50, true],
+    ['Misal', 'मिसळ', '', '', 'breakfast', 50, true],
   ] as const
-).map(([name, description, category, price, isVeg], i) => ({
-  id: `default-${i}`, name, description, category, price, isVeg, imageUrl: null, available: true, sort: i,
+).map(([name, nameMr, description, descriptionMr, category, price, isVeg], i) => ({
+  id: `default-${i}`, name, nameMr, description: description || null, descriptionMr: descriptionMr || null, category, price, isVeg, imageUrl: null, available: true, sort: i,
 }));
 
 export const FAQ = [

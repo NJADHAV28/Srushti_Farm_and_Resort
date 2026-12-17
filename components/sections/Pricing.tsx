@@ -102,7 +102,7 @@ export function Pricing({ pricing }: { pricing: PricingConfig }) {
                   max={pricing.maxGuests}
                   value={guests}
                   onChange={(e) => setGuests(Number(e.target.value))}
-                  className="mt-3 w-full accent-[#a52e36] dark:accent-[#ff806a]"
+                  className="mt-3 w-full accent-[#4f2d0e] dark:accent-[#dfc08e]"
                   aria-valuetext={p.guestsValue(guests)}
                 />
                 <div className="mt-1 flex justify-between text-[11px] opacity-60">

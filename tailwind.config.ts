@@ -1,29 +1,28 @@
 import type { Config } from 'tailwindcss';
 
 /**
- * Srushti colours — "Sunset Coral":
- *   #351016 deep wine · #A52E36 wine red · #E25454 coral red · #FF806A coral · #FFB29D peach · #FFE5DE blush
+ * Srushti colours — farmhouse brown, cream and gold:
+ *   #43250C / #4F2D0E deep brown (top bar, buttons) · #F7ECDE cream (header) · #C9A063 gold (accents)
  *
- * Text and buttons use the darker shades (wine-900 text, coral-500 buttons) so everything stays readable;
- * the brighter corals are used for accents and backgrounds only.
- * forest / gold / cream / charcoal are kept as aliases because the admin console uses those names.
+ * The scale names (wine / coral / blush / peach) are kept from the earlier palette so every component
+ * picks up the new colours without changes. forest / gold / cream / charcoal are aliases for the admin console.
  */
 const wine = {
-  50: '#fff5f2',
-  100: '#ffe5de',
-  200: '#ffcdbf',
-  300: '#e8a39a',
-  400: '#c45a5f',
-  500: '#a52e36',
-  600: '#8a2530',
-  700: '#6b1f29',
-  800: '#4a1820',
-  900: '#351016',
-  950: '#24090e',
+  50: '#fbf6ef',
+  100: '#f5ead8',
+  200: '#ead7bb',
+  300: '#d6b48a',
+  400: '#a9784a',
+  500: '#7a4a22',
+  600: '#63391a',
+  700: '#4f2d0e',
+  800: '#43250c',
+  900: '#3a1f0a',
+  950: '#261405',
 };
-const blush = { 100: '#fff1ec', 200: '#ffe5de', 300: '#ffb29d', 400: '#ff9a84' };
-const coral = { 100: '#ffe5de', 200: '#ffb29d', 300: '#ff806a', 400: '#e25454', 500: '#a52e36', 600: '#8a2530', 700: '#6e1d26' };
-const peach = { 200: '#ffe5de', 300: '#ffb29d', 400: '#ff806a' };
+const blush = { 100: '#fbf4ea', 200: '#f3e4cc', 300: '#dfc08e', 400: '#c9a063' };
+const coral = { 100: '#f5ead8', 200: '#e8cfa6', 300: '#d4a862', 400: '#b8863f', 500: '#4f2d0e', 600: '#43250c', 700: '#3a1f0a' };
+const peach = { 200: '#f3e4cc', 300: '#dfc08e', 400: '#c9a063' };
 
 const config: Config = {
   darkMode: ['class', '[data-theme="dark"]'],
@@ -46,20 +45,22 @@ const config: Config = {
         // Aliases used by the admin console
         forest: { 50: wine[50], 100: wine[100], 300: wine[300], 500: wine[500], 700: wine[700], 800: wine[800], 900: wine[900] },
         gold: { 200: coral[200], 300: coral[300], 400: coral[400], 500: coral[500], 600: coral[600] },
-        cream: { 50: '#fffaf8', 100: '#fff4f0', 200: '#ffe5de' },
-        charcoal: { 700: '#3a1c21', 800: '#2a1418', 900: '#1d0d10' },
+        cream: { 50: '#fffaf2', 100: '#f7ecde', 200: '#efe0c8' },
+        charcoal: { 700: '#3d2a1a', 800: '#2b1c10', 900: '#1f1308' },
         laterite: '#8a3b2a',
       },
       fontFamily: {
         serif: ['var(--font-display)', 'var(--font-display-mr)', 'Georgia', 'serif'],
+        caps: ['var(--font-caps)', 'var(--font-display-mr)', 'Georgia', 'serif'],
+        script: ['var(--font-script)', 'var(--font-display-mr)', 'Georgia', 'serif'],
         sans: ['var(--font-body)', 'var(--font-body-mr)', 'system-ui', 'sans-serif'],
       },
       letterSpacing: { widest2: '0.18em' },
       borderRadius: { '4xl': '1rem', '5xl': '1.25rem' },
       boxShadow: {
-        glass: '0 4px 18px -6px rgba(53,16,22,0.18)',
-        soft: '0 1px 2px rgba(53,16,22,.06), 0 8px 24px -12px rgba(53,16,22,.18)',
-        glow: '0 4px 14px -4px rgba(165,46,54,.45)',
+        glass: '0 4px 18px -6px rgba(58,31,10,0.18)',
+        soft: '0 1px 2px rgba(58,31,10,.06), 0 8px 24px -12px rgba(58,31,10,.18)',
+        glow: '0 6px 16px -6px rgba(67,37,12,.55)',
       },
       keyframes: {
         'scroll-dot': {

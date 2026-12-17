@@ -1,6 +1,6 @@
 import type { Addon, PricingConfig } from './pricing';
 
-export type MenuCategory = 'starters' | 'main_course' | 'breads' | 'desserts' | 'beverages' | 'breakfast';
+export type MenuCategory = 'thali' | 'starters' | 'main_course' | 'breads' | 'desserts' | 'beverages' | 'breakfast';
 
 export type MenuItem = {
   id: string;

@@ -44,7 +44,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   };
 
   return (
-    <div className="pt-20">
+    <div className="pt-6">
       <Booking
         pricing={settings.pricing}
         addons={settings.addons.filter((a) => a.active)}

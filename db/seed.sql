@@ -101,40 +101,6 @@ insert into rooms (slug, name, tagline, description, amenities, image_url, image
    'Landscaped garden with hedges beside the cottages', 8)
 on conflict (slug) do nothing;
 
--- ── Sample menu (edit prices from the admin panel) ──────────────────
-insert into menu_items (name, description, category, price, is_veg, sort)
-select * from (values
-  -- Starters
-  ('Kanda Bhaji', 'Crispy onion fritters with green chutney', 'starters', 120, true, 1),
-  ('Paneer Tikka', 'Clay-oven paneer, peppers and onion, mint dip', 'starters', 240, true, 2),
-  ('Kothimbir Vadi', 'Steamed & pan-fried coriander gram-flour squares', 'starters', 140, true, 3),
-  ('Chicken Sukka', 'Dry Kolhapuri-spiced chicken with coconut', 'starters', 280, false, 4),
-  ('Fish Fry (Rava)', 'Semolina-crusted seasonal fish, Konkan masala', 'starters', 320, false, 5),
-  -- Main course
-  ('Pithla Bhakri Plate', 'Gram-flour pithla, jowar bhakri, thecha & onion', 'main_course', 180, true, 1),
-  ('Paneer Butter Masala', 'Cottage cheese in a rich tomato-butter gravy', 'main_course', 260, true, 2),
-  ('Dal Tadka & Jeera Rice', 'Yellow dal tempered with ghee, cumin rice', 'main_course', 200, true, 3),
-  ('Kolhapuri Chicken (Tambda Rassa)', 'Fiery red Kolhapuri chicken curry', 'main_course', 340, false, 4),
-  ('Mutton Pandhra Rassa', 'Kolhapur''s famous white mutton curry', 'main_course', 420, false, 5),
-  -- Breads
-  ('Jowar Bhakri', 'Hand-patted sorghum flatbread', 'breads', 30, true, 1),
-  ('Butter Roti', 'Whole-wheat tandoor roti with butter', 'breads', 30, true, 2),
-  ('Chapati (2 pcs)', 'Soft home-style wheat chapati', 'breads', 30, true, 3),
-  -- Desserts
-  ('Gulab Jamun (2 pcs)', 'Warm milk dumplings in cardamom syrup', 'desserts', 90, true, 1),
-  ('Shrikhand', 'Saffron-cardamom hung curd', 'desserts', 110, true, 2),
-  ('Puran Poli', 'Sweet lentil-jaggery flatbread with ghee', 'desserts', 120, true, 3),
-  -- Beverages
-  ('Masala Chai', 'Ginger-cardamom tea', 'beverages', 30, true, 1),
-  ('Fresh Lime Soda', 'Sweet / salted', 'beverages', 70, true, 2),
-  ('Solkadhi', 'Kokum & coconut milk digestive', 'beverages', 60, true, 3),
-  ('Taak (Spiced Buttermilk)', 'Chilled buttermilk with ginger and coriander', 'beverages', 40, true, 4),
-  -- Breakfast
-  ('Kanda Poha', 'Flattened rice with onion, peanuts and lemon', 'breakfast', 70, true, 1),
-  ('Misal Pav', 'Spicy sprout curry with farsan and pav', 'breakfast', 110, true, 2),
-  ('Upma', 'Semolina with vegetables and curry leaves', 'breakfast', 70, true, 3),
-  ('Egg Bhurji Pav', 'Masala scrambled eggs with buttered pav', 'breakfast', 110, false, 4)
-) as v(name, description, category, price, is_veg, sort)
-where not exists (select 1 from menu_items);
+-- Menu: inserted by migrations/004_thali_menu.sql (edit it in Admin → Menu).
 
 -- Testimonials intentionally left empty: add only real guest reviews from the admin panel.

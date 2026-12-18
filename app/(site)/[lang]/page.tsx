@@ -27,7 +27,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   const pick = (cat: string, skip = 0) => {
     const g = gallery.filter((x) => x.category === cat)[skip];
-    return g ? { url: g.url, alt: localize(g, 'alt', lang) } : undefined;
+    return g ? { url: g.url, alt: localize(g, 'alt', lang), width: g.width, height: g.height } : undefined;
   };
   // Hero: the farmhouse entrance with the Srushti sign (falls back to the pool if it was removed).
   const heroImage = pick('exterior') ?? pick('pool') ?? null;

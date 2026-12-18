@@ -27,7 +27,7 @@ insert into settings (key, value) values
      "phone": "",
      "whatsapp": "",
      "email": "",
-     "instagram": "",
+     "instagram": "https://www.instagram.com/srushtifarmandresort/",
      "address": "J53V+MXP, Near Lane 2, Hanbarwadi, Maharashtra 416011"
    }'::jsonb),
   ('policies', '{

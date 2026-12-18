@@ -76,7 +76,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? '',
     whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '',
     email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? '',
-    instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL ?? '',
+    instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/srushtifarmandresort/',
     address: 'J53V+MXP, Near Lane 2, Hanbarwadi, Maharashtra 416011',
   },
   policies: {

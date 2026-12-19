@@ -38,7 +38,7 @@ const config = [
     files: ['components/tour/TourScene.tsx', 'components/i18n/LanguageToggle.tsx'],
     rules: { 'react-hooks/immutability': 'off' },
   },
-  { ignores: ['.next/**', 'node_modules/**', 'public/**', '.data/**', 'next-env.d.ts', 'scripts/**', 'tests/**'] },
+  { ignores: ['.next/**', '.open-next/**', '.wrangler/**', 'cloudflare-env.d.ts', 'node_modules/**', 'public/**', '.data/**', 'next-env.d.ts', 'scripts/**', 'tests/**'] },
 ];
 
 export default config;

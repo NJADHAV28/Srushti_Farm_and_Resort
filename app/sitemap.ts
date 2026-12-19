@@ -10,5 +10,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority,
     alternates: { languages: { en: `${site}${path}`, mr: `${site}${mr}` } },
   });
-  return [page('/', '/mr', 1), page('/book', '/mr/book', 0.9)];
+  return [
+    page('/', '/mr', 1),
+    page('/book', '/mr/book', 0.9),
+    page('/privacy', '/mr/privacy', 0.3),
+    page('/terms', '/mr/terms', 0.3),
+    page('/cookies', '/mr/cookies', 0.3),
+  ];
 }

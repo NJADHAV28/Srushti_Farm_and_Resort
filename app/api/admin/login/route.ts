@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import { clearFailures, ensureAdminUser, findAdmin, getLock, recordFailure, verifyPassword } from '@/server/auth/admin';
 import { SESSION_COOKIE, jwtReady, sessionCookieOptions, signSession } from '@/server/auth/session';
 import { loginSchema } from '@/lib/validation';
-import { clientIp, handler, HttpError, json, parseBody } from '@/server/api';
+import { clientIp, handler, HttpError, json, parseBody, rateLimitDb } from '@/server/api';
 import { env } from '@/server/env';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +16,8 @@ export const POST = handler(async (req: Request) => {
   if (!env.adminUsername || (!env.adminPassword && !env.adminPasswordHash)) {
     throw new HttpError(503, 'Set ADMIN_USERNAME and ADMIN_PASSWORD in .env.local, then restart `npm run dev`.');
   }
+  // Overall cap per visitor (on top of the 5-tries lockout below), so nobody can hammer the login.
+  await rateLimitDb(`login:${clientIp(req)}`, 20, 15 * 60_000);
   const { username, password } = await parseBody(req, loginSchema);
   const keys = [`ip:${clientIp(req)}`, `user:${username.toLowerCase()}`];
 

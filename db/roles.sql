@@ -36,6 +36,7 @@ grant select, update                        on rooms           to srushti_app;
 grant select, insert, update, delete        on testimonials    to srushti_app;
 grant select, insert                        on payment_events  to srushti_app;
 grant select                                on schema_migrations to srushti_app;
+grant select, insert, update, delete        on rate_limits     to srushti_app;
 
 -- Row Level Security is enabled on every table (migration 001); the app role bypasses it only
 -- through these explicit policies, while Supabase's public `anon` / `authenticated` API roles get nothing.
@@ -43,7 +44,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['settings','bookings','blocked_dates','menu_items','rooms','gallery_images',
-                           'testimonials','admin_users','login_attempts','payment_events'] loop
+                           'testimonials','admin_users','login_attempts','payment_events','rate_limits'] loop
     execute format('drop policy if exists app_all on %I', t);
     execute format('create policy app_all on %I for all to srushti_app using (true) with check (true)', t);
   end loop;

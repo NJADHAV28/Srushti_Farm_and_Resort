@@ -257,6 +257,28 @@ const en = {
   },
   notFound: { title: 'This path leads into the fields.', text: 'The page you were looking for doesn’t exist.', back: 'Back to Srushti' },
   errors: { generic: 'Something went wrong. Please try again.' },
+  legal: {
+    privacy: 'Privacy Policy',
+    terms: 'Terms of Service',
+    cookies: 'Cookie Policy',
+    cookieSettings: 'Cookie settings',
+    updated: 'Last updated',
+    englishOnly: '',
+    backHome: 'Back to home',
+    banner: {
+      title: 'Your privacy',
+      body: 'We use only the storage this website needs to work (your language and theme). The Google Map in the Contact section is from Google and may set its own cookies, so it loads only if you allow it. No ads, no tracking.',
+      acceptAll: 'Allow Google Map',
+      necessary: 'Necessary only',
+      more: 'Cookie Policy',
+    },
+    map: {
+      blocked: 'The map is from Google, which may set cookies. It loads only with your permission.',
+      load: 'Show Google Map',
+    },
+    consent: (terms: string, privacy: string) => [`I have read and agree to the `, terms, ` and the `, privacy, `.`],
+    consentNote: 'We use your details only for this booking. We never sell them or send marketing messages.',
+  },
 };
 
 export type Dictionary = typeof en;
@@ -501,6 +523,28 @@ const mr: Dictionary = {
   },
   notFound: { title: 'ही वाट शेतात हरवली.', text: 'तुम्ही शोधत असलेले पेज अस्तित्वात नाही.', back: 'सृष्टीवर परत जा' },
   errors: { generic: 'काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.' },
+  legal: {
+    privacy: 'गोपनीयता धोरण',
+    terms: 'सेवा अटी',
+    cookies: 'कुकी धोरण',
+    cookieSettings: 'कुकी सेटिंग्ज',
+    updated: 'शेवटचा बदल',
+    englishOnly: 'हे धोरण इंग्रजीमध्ये आहे. अर्थाबाबत शंका असल्यास इंग्रजी मजकूर ग्राह्य धरला जाईल. काही प्रश्न असल्यास आम्हाला संपर्क करा.',
+    backHome: 'मुख्य पानावर परत',
+    banner: {
+      title: 'तुमची गोपनीयता',
+      body: 'ही वेबसाइट चालण्यासाठी आवश्यक तेवढीच माहिती तुमच्या डिव्हाइसवर ठेवली जाते (भाषा आणि थीम). संपर्क विभागातील Google नकाशा Google चा आहे आणि तो स्वतःच्या कुकीज ठेवू शकतो, म्हणून तो तुमच्या परवानगीनंतरच दिसतो. जाहिराती किंवा ट्रॅकिंग नाही.',
+      acceptAll: 'Google नकाशा दाखवा',
+      necessary: 'फक्त आवश्यक',
+      more: 'कुकी धोरण',
+    },
+    map: {
+      blocked: 'हा नकाशा Google चा आहे, जो कुकीज ठेवू शकतो. तो तुमच्या परवानगीनंतरच लोड होतो.',
+      load: 'Google नकाशा दाखवा',
+    },
+    consent: (terms: string, privacy: string) => [`मी `, terms, ` आणि `, privacy, ` वाचले असून मला ते मान्य आहेत.`],
+    consentNote: 'तुमची माहिती फक्त या बुकिंगसाठी वापरली जाते. आम्ही ती कधीही विकत नाही किंवा जाहिरातीचे संदेश पाठवत नाही.',
+  },
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { en, mr };

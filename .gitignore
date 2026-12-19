@@ -12,3 +12,12 @@ npm-debug.log*
 
 # built-in local database + generated dev secrets
 /.data
+
+# Cloudflare (OpenNext / wrangler) build output and local secrets
+/.open-next
+/.wrangler
+.dev.vars*
+cloudflare-env.d.ts
+
+# Claude Code working copies (separate checkouts, never commit)
+/.claude/worktrees/

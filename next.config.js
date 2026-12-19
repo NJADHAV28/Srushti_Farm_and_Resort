@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 
 const isDev = process.env.NODE_ENV !== 'production';
+// Set by `npm run cf:build` (scripts/cf-build.mjs): building for Cloudflare Workers.
+const forCloudflare = process.env.SFR_TARGET === 'cloudflare';
 
 // Allow next/image to optimise photos uploaded through the admin panel to Supabase Storage.
 const supabaseHost = (() => {
@@ -57,7 +59,14 @@ const nextConfig = {
     removeConsole: isDev ? false : { exclude: ['error', 'warn'] },
   },
   // Native / WASM packages used on the server only (built-in local database + Postgres driver).
-  serverExternalPackages: ['@electric-sql/pglite', '@electric-sql/pglite-socket', 'postgres'],
+  // Cloudflare: everything is bundled into the Worker and the built-in local database is left out.
+  serverExternalPackages: forCloudflare ? [] : ['@electric-sql/pglite', '@electric-sql/pglite-socket', 'postgres'],
+  ...(forCloudflare
+    ? {
+        env: { SFR_RENDER_ON_REQUEST: '1' },
+        turbopack: { resolveAlias: { '@/server/local-db': './server/local-db.cloudflare.ts' } },
+      }
+    : {}),
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 828, 1080, 1280, 1920],
@@ -69,7 +78,7 @@ const nextConfig = {
     remotePatterns: supabaseHost ? [{ protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/**' }] : [],
   },
   experimental: {
-    optimizePackageImports: ['framer-motion', '@react-three/drei'],
+    optimizePackageImports: ['framer-motion'],
   },
   async headers() {
     return [

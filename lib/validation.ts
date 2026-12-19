@@ -41,6 +41,8 @@ export const bookingCreateSchema = z
     specialRequests: cleanText(1000).optional().default(''),
     // simple honeypot: real users never fill this hidden field
     website: z.string().max(0).optional(),
+    // The guest must tick the (unticked by default) Terms & Privacy box; checked here on the server too.
+    consent: z.literal(true, { error: 'Please accept the Terms and Privacy Policy to book' }),
   })
   .refine((v) => v.checkOut > v.checkIn, { message: 'Check-out must be after check-in', path: ['checkOut'] });
 
@@ -131,7 +133,9 @@ export const addonSchema = z.object({
   active: z.boolean(),
 });
 
-const optionalUrlOrEmpty = z.union([z.literal(''), z.string().url().max(300)]);
+/** Only https:// links (blocks javascript:, data: and other dangerous link types). */
+const httpsUrl = z.url({ protocol: /^https$/, error: 'Use a full https:// link' }).max(300);
+const optionalUrlOrEmpty = z.union([z.literal(''), httpsUrl]);
 
 export const contactSchema = z.object({
   phone: z.union([z.literal(''), indianPhone]),
@@ -160,7 +164,7 @@ export const settingsUpdateSchema = z.object({
 const mediaUrl = z
   .string()
   .max(500)
-  .refine((v) => v.startsWith('/media/') || /^https:\/\//.test(v), 'Must be a /media/ path or https URL');
+  .refine((v) => (v.startsWith('/media/') && !v.includes('..')) || /^https:\/\/[^\s"'<>]+$/.test(v), 'Must be a /media/ path or https URL');
 
 export const menuItemSchema = z.object({
   name: cleanText(80).pipe(z.string().min(2)),

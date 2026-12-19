@@ -3,7 +3,7 @@
  * Build obfuscation — runs automatically after `next build` (see package.json "build").
  *
  * Obfuscates the browser JavaScript chunks that contain THIS site's own code (pages, booking
- * flow, admin console …). Large open-source vendor chunks (React, three.js, GSAP …) are left as
+ * flow, admin console …). Large open-source vendor chunks (React, Framer Motion …) are left as
  * they are: they're public anyway and obfuscating them would only slow the site down.
  *
  * Server code is never sent to browsers, so it isn't touched. Source maps are disabled in

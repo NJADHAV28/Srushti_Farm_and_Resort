@@ -5,6 +5,7 @@ import type { Contact } from '@/lib/types';
 import { Icon, WhatsAppGlyph } from '@/components/ui/Icon';
 import { LanguageToggle } from '@/components/i18n/LanguageToggle';
 import { ThemeToggle } from './ThemeToggle';
+import { CookieSettingsButton } from '@/components/legal/CookieBanner';
 
 export function Footer({ contact, lang }: { contact: Contact; lang: Locale }) {
   const t = getDictionary(lang);
@@ -72,9 +73,14 @@ export function Footer({ contact, lang }: { contact: Contact; lang: Locale }) {
           </div>
         </div>
         <div className="border-t border-white/10">
-          <div className="container-x flex flex-col items-center justify-between gap-2 py-6 text-xs text-cream-100/50 sm:flex-row">
+          <div className="container-x flex flex-col items-center justify-between gap-2 py-6 text-xs text-cream-100/80 sm:flex-row">
             <p>© {new Date().getFullYear()} {SITE.name}. {t.footer.rights}</p>
-            <p>Hanbarwadi · Kolhapur · Maharashtra</p>
+            <nav aria-label={t.legal.privacy} className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+              <a href={localePath(lang, '/privacy')} className="hover:text-white hover:underline">{t.legal.privacy}</a>
+              <a href={localePath(lang, '/terms')} className="hover:text-white hover:underline">{t.legal.terms}</a>
+              <a href={localePath(lang, '/cookies')} className="hover:text-white hover:underline">{t.legal.cookies}</a>
+              <CookieSettingsButton label={t.legal.cookieSettings} />
+            </nav>
           </div>
         </div>
       </div>

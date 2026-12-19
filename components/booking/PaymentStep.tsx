@@ -108,7 +108,7 @@ export function PaymentStep({ booking, onBack }: { booking: CreatedBooking; onBa
               </li>
             ))}
           </ol>
-          <p className="mt-auto pt-6 text-xs text-cream-100/50">{pt.bookingId} <b className="text-cream-100/80">{booking.bookingCode}</b></p>
+          <p className="mt-auto pt-6 text-xs text-cream-100/75">{pt.bookingId} <b className="text-cream-100/80">{booking.bookingCode}</b></p>
         </div>
 
         {/* UPI */}

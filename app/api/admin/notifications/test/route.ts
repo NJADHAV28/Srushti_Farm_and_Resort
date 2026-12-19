@@ -1,13 +1,14 @@
 import { notifyOwner } from '@/server/notify';
 import { addDays, todayIST } from '@/lib/dates';
-import { handler, json, requireAdmin } from '@/server/api';
+import { handler, json, rateLimitDb, requireAdmin } from '@/server/api';
 import type { BookingRow } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 /** POST — sends a clearly-labelled TEST alert to the configured email + WhatsApp (nothing is saved). */
 export const POST = handler(async () => {
-  await requireAdmin();
+  const admin = await requireAdmin();
+  await rateLimitDb(`testalert:${admin.id}`, 5, 10 * 60_000);
   const today = todayIST();
   const sample: BookingRow = {
     id: '00000000-0000-0000-0000-000000000000',

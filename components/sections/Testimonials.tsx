@@ -25,7 +25,7 @@ export function Testimonials({ items, lang }: { items: Testimonial[]; lang: Loca
               </div>
               <blockquote className="mt-5 flex-1 font-serif text-2xl leading-snug">“{localize(r, 'body', lang)}”</blockquote>
               <p className="mt-6 text-sm font-semibold">{r.guestName}</p>
-              <p className="text-xs opacity-60">
+              <p className="text-xs opacity-80">
                 {[r.location, r.stayDate && `${t.stayed} ${formatDate(r.stayDate, { month: 'long', year: 'numeric' }, lang)}`].filter(Boolean).join(' · ')}
               </p>
             </Reveal>

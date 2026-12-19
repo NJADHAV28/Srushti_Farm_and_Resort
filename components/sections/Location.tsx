@@ -6,9 +6,12 @@ import { Icon, WhatsAppGlyph } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
 import { Magnetic } from '@/components/ui/Magnetic';
 import { useLang, useT } from '@/components/i18n/I18nProvider';
+import { saveConsent, useConsent } from '@/components/legal/consent';
 
 /** The Google Map iframe is injected only when the section approaches the viewport. */
 export function Location({ contact }: { contact: Contact }) {
+  const consent = useConsent();
+  const allowMap = Boolean(consent?.maps);
   const t = useT();
   const lang = useLang();
   const [load, setLoad] = useState(false);
@@ -58,7 +61,7 @@ export function Location({ contact }: { contact: Contact }) {
         </div>
 
         <div ref={box} className="relative mt-12 aspect-[4/5] overflow-hidden rounded-4xl bg-wine-900 sm:aspect-[16/7]">
-          {load ? (
+          {load && allowMap ? (
             <iframe
               src={embed}
               title={t.location.mapTitle}
@@ -67,6 +70,16 @@ export function Location({ contact }: { contact: Contact }) {
               referrerPolicy="no-referrer-when-downgrade"
               allowFullScreen
             />
+          ) : consent !== undefined && !allowMap ? (
+            <div className="absolute inset-0 grid place-items-center p-6 text-center text-cream-50">
+              <span className="flex max-w-sm flex-col items-center gap-4">
+                <span className="grid h-16 w-16 place-items-center rounded-full bg-cream-50 text-wine-950"><Icon name="pin" className="h-7 w-7" /></span>
+                <span className="text-sm leading-relaxed text-cream-100">{t.legal.map.blocked}</span>
+                <button type="button" onClick={() => saveConsent(true)} className="rounded-full bg-cream-50 px-5 py-2.5 text-sm font-semibold text-wine-900 hover:bg-white">
+                  {t.legal.map.load}
+                </button>
+              </span>
+            </div>
           ) : (
             <div className="absolute inset-0 grid place-items-center text-cream-50">
               <span className="flex flex-col items-center gap-3">

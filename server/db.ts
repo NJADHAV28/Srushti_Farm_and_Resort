@@ -1,5 +1,6 @@
 import 'server-only';
 import postgres from 'postgres';
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { env } from '@/server/env';
 import { connectLocalDb, isBuildPhase, localDbConfig, localDbEnabled } from '@/server/local-db';
 
@@ -15,11 +16,15 @@ declare global {
  *  • DATABASE_URL set  → Supabase / any Postgres (prepare:false = works with Supabase's pooler).
  *  • DATABASE_URL empty → the built-in local database (see lib/local-db.ts), started on demand.
  */
+/** True when running inside Cloudflare Workers (workerd). */
+export const onWorkers = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
+
 function create(): Sql {
   if (env.databaseUrl) {
     return postgres(env.databaseUrl, {
-      max: Number(process.env.DB_POOL_MAX ?? 5),
-      idle_timeout: 20,
+      // Workers: a small client per request (sockets cannot be shared between requests).
+      max: onWorkers ? 3 : Number(process.env.DB_POOL_MAX ?? 5),
+      idle_timeout: onWorkers ? 5 : 20,
       connect_timeout: 10,
       prepare: false,
       ssl: /localhost|127\.0\.0\.1/.test(env.databaseUrl) || process.env.DB_SSL === 'false' ? false : 'require',
@@ -59,8 +64,32 @@ export function usingLocalDb(): boolean {
   return !env.databaseUrl && localDbEnabled();
 }
 
+/**
+ * Cloudflare Workers forbid using a socket opened by one request in another request
+ * ("Cannot perform I/O on behalf of a different request"), so there the client is created per
+ * request and shared only within it (keyed by the request's ExecutionContext).
+ */
+const perRequest = new WeakMap<object, Sql>();
+
+function workersClient(): Sql {
+  let ctx: object | undefined;
+  try {
+    ctx = getCloudflareContext().ctx as unknown as object;
+  } catch {
+    ctx = undefined;
+  }
+  if (!ctx) return create();
+  let sql = perRequest.get(ctx);
+  if (!sql) {
+    sql = create();
+    perRequest.set(ctx, sql);
+  }
+  return sql;
+}
+
 export function db(): Sql {
   if (!hasDb()) throw new Error('DATABASE_URL is not configured');
+  if (onWorkers) return workersClient();
   if (!globalThis.__sfrSql) globalThis.__sfrSql = create();
   return globalThis.__sfrSql;
 }

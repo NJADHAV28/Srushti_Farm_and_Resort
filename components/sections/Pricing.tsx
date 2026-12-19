@@ -105,7 +105,7 @@ export function Pricing({ pricing }: { pricing: PricingConfig }) {
                   className="mt-3 w-full accent-[#4f2d0e] dark:accent-[#dfc08e]"
                   aria-valuetext={p.guestsValue(guests)}
                 />
-                <div className="mt-1 flex justify-between text-[11px] opacity-60">
+                <div className="mt-1 flex justify-between text-[11px] opacity-80">
                   <span>1</span>
                   <span>{p.groupMark(pricing.groupSize)}</span>
                   <span>{pricing.maxGuests}</span>
@@ -135,7 +135,7 @@ export function Pricing({ pricing }: { pricing: PricingConfig }) {
               <div className="mt-8">
                 <p className="text-xs uppercase tracking-widest2 text-cream-100/60">{p.estimated}</p>
                 <CountUp value={quote.total} className="mt-1 block font-serif text-6xl tabular-nums text-blush-200" />
-                <p className="mt-1 text-xs text-cream-100/50">{p.mealsNote}</p>
+                <p className="mt-1 text-xs text-cream-100/75">{p.mealsNote}</p>
               </div>
               <Magnetic className="mt-6 w-full">
                 <button type="button" onClick={bookThese} className="btn-cream group w-full">

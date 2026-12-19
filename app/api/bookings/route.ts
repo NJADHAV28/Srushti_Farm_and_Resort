@@ -2,7 +2,8 @@ import { after } from 'next/server';
 import { createBooking } from '@/server/bookings';
 import { notifyOwner } from '@/server/notify';
 import { bookingCreateSchema } from '@/lib/validation';
-import { clientIp, handler, HttpError, json, parseBody, rateLimit } from '@/server/api';
+import { clientIp, handler, HttpError, json, parseBody, rateLimitDb } from '@/server/api';
+import { LEGAL_VERSION } from '@/lib/legal';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,10 +12,11 @@ export const dynamic = 'force-dynamic';
  * `pending_payment` booking inside a locked transaction (see lib/bookings.ts).
  */
 export const POST = handler(async (req: Request) => {
-  rateLimit(`book:${clientIp(req)}`, 8, 10 * 60_000);
+  await rateLimitDb(`book:${clientIp(req)}`, 6, 10 * 60_000);
   const input = await parseBody(req, bookingCreateSchema);
   if (input.website) throw new HttpError(400, 'Invalid submission');
-  const { booking, quote } = await createBooking(input);
+  // input.consent is checked by the schema (must be true); record when and which version was accepted.
+  const { booking, quote } = await createBooking({ ...input, consentVersion: LEGAL_VERSION });
   // Owner alert (email + WhatsApp) with all guest details — after the response, never blocking.
   after(() => notifyOwner('online_booking', booking));
   return json(

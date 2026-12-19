@@ -9,13 +9,14 @@ import { after } from 'next/server';
 import { sendUpiPendingEmails } from '@/server/email';
 import { notifyOwner } from '@/server/notify';
 import { upiSubmitSchema } from '@/lib/validation';
-import { clientIp, handler, HttpError, json, parseBody, rateLimit } from '@/server/api';
+import { clientIp, handler, HttpError, json, parseBody, rateLimit, rateLimitDb } from '@/server/api';
 
 export const dynamic = 'force-dynamic';
 
 /** GET /api/payments/upi?bookingId=… → UPI intent link + QR code (SVG data URL) for the advance that is due. */
 export const GET = handler(async (req: Request) => {
   if (!env.upiId) throw new HttpError(503, 'UPI payments are not configured');
+  rateLimit(`upiq:${clientIp(req)}`, 60, 60_000);
   const bookingId = z.uuid().parse(new URL(req.url).searchParams.get('bookingId'));
   const booking = await ensurePayable(bookingId);
   const amount = advanceDue(booking);
@@ -36,7 +37,7 @@ export const GET = handler(async (req: Request) => {
 
 /** POST /api/payments/upi { bookingId, utr } → booking moves to "pending_verification" for the admin to check. */
 export const POST = handler(async (req: Request) => {
-  rateLimit(`upi:${clientIp(req)}`, 10, 10 * 60_000);
+  await rateLimitDb(`upi:${clientIp(req)}`, 8, 10 * 60_000);
   const { bookingId, utr } = await parseBody(req, upiSubmitSchema);
   await ensurePayable(bookingId);
   try {

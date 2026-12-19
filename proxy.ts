@@ -18,18 +18,39 @@ const INTERNAL = '/sfr-console';
 const NOINDEX = { 'X-Robots-Tag': 'noindex, nofollow, noarchive', 'Cache-Control': 'no-store' };
 const MAX_BODY_BYTES = 64 * 1024;
 
-function adminPath() {
-  return '/' + (process.env.ADMIN_PATH || 'srushti-admin').replace(/^\/+|\/+$/g, '');
+/**
+ * The secret admin URL. On the live site it must be set to something long and unguessable
+ * (16+ characters, not the default); otherwise the admin panel is switched off (404).
+ */
+function adminPath(): string | null {
+  const raw = (process.env.ADMIN_PATH || '').replace(/^\/+|\/+$/g, '');
+  if (!/^[A-Za-z0-9._~-]*$/.test(raw)) return null;
+  const live = process.env.NODE_ENV === 'production' && Boolean(process.env.DATABASE_URL?.trim());
+  if (live && (raw.length < 16 || raw === 'srushti-admin')) return null;
+  return '/' + (raw || 'srushti-admin');
 }
 
 function notFound(req: NextRequest) {
   return NextResponse.rewrite(new URL('/en/__not-found', req.url), { status: 404 });
 }
 
+/**
+ * CSRF defence: state-changing API calls must come from our own pages. Accepted when the browser's
+ * Origin matches the URL we were called on, the Host header it sent (needed behind proxies such as
+ * Cloudflare Workers, where the internal URL can differ), or the configured public site URL.
+ */
 function sameOrigin(req: NextRequest) {
   const origin = req.headers.get('origin');
   if (!origin) return req.method === 'GET' || req.method === 'HEAD';
-  return origin === req.nextUrl.origin || origin === siteUrlFromEnv();
+  if (origin === req.nextUrl.origin || origin === siteUrlFromEnv()) return true;
+  let originHost: string;
+  try {
+    originHost = new URL(origin).host;
+  } catch {
+    return false;
+  }
+  const host = req.headers.get('host');
+  return Boolean(host) && originHost === host;
 }
 
 function withNoindex(res: NextResponse) {
@@ -44,7 +65,7 @@ export async function proxy(req: NextRequest) {
   // ── Admin ────────────────────────────────────────────────────────
   if (pathname === INTERNAL || pathname.startsWith(INTERNAL + '/')) return notFound(req);
 
-  if (pathname === secretPath || pathname.startsWith(secretPath + '/')) {
+  if (secretPath && (pathname === secretPath || pathname.startsWith(secretPath + '/'))) {
     const url = req.nextUrl.clone();
     url.pathname = INTERNAL + pathname.slice(secretPath.length);
     return withNoindex(NextResponse.rewrite(url));

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
 import { getSiteContent } from '@/server/data';
 import { SITE } from '@/lib/content';
 import { getDictionary, isLocale, LOCALES, localePath, type Locale } from '@/lib/i18n';
@@ -9,6 +10,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { ScrollProgress, WhatsAppFab } from '@/components/layout/Effects';
+import { CookieBanner } from '@/components/legal/CookieBanner';
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -44,6 +46,8 @@ export default async function SiteLayout({ children, params }: Props) {
   const { lang: raw } = await params;
   if (!isLocale(raw)) notFound();
   const lang: Locale = raw;
+  // Cloudflare build: render every page on request from the live database (see next.config.js).
+  if (process.env.SFR_RENDER_ON_REQUEST === '1') await connection();
   const { settings } = await getSiteContent();
   const siteUrl = siteUrlFromEnv();
   const { contact, pricing } = settings;
@@ -91,6 +95,7 @@ export default async function SiteLayout({ children, params }: Props) {
         <main id="main">{children}</main>
         <Footer contact={contact} lang={lang} />
         <WhatsAppFab number={contact.whatsapp} />
+        <CookieBanner />
       </div>
     </I18nProvider>
   );

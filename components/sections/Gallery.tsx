@@ -111,7 +111,7 @@ export function Gallery({ images }: { images: GalleryImage[] }) {
                 className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${cat === c ? 'bg-ink text-bg' : 'border border-ink/15 hover:border-ink'}`}
               >
                 {t.gallery.cats[c]}
-                <span className="ml-1.5 text-xs opacity-60">{c === 'all' ? images.length : images.filter((i) => i.category === c).length}</span>
+                <span className="ml-1.5 text-xs opacity-80">{c === 'all' ? images.length : images.filter((i) => i.category === c).length}</span>
               </button>
             ))}
           </div>

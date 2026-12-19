@@ -138,6 +138,10 @@ Every **online booking**, every **UPI advance submitted** (with the UTR to verif
 5. Deploy, add your domain, set `UPI_ID`, and set up the Resend sending domain.
 6. Log in at `https://<domain>/<ADMIN_PATH>` → **Prices & info**: fill phone, WhatsApp, email, Instagram, confirm check-in/out times and cancellation policy → **Menu**: replace the sample dishes & prices.
 
+### Or deploy on Cloudflare Workers
+
+Run `npx wrangler login`, then `npm run cf:secrets`, then `npm run cf:deploy`. Step-by-step guide, including Supabase setup, plan and costs, custom domain, and troubleshooting: **[DEPLOY-CLOUDFLARE.md](DEPLOY-CLOUDFLARE.md)**.
+
 ## 7. Security notes
 
 - Secrets are server-only (`server-only` imports; only `NEXT_PUBLIC_*` reach the browser). The admin path is read at runtime by middleware and never appears in a client bundle, the sitemap or robots.txt.

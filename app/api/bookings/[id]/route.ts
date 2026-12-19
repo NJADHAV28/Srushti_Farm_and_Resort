@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { getBooking } from '@/server/bookings';
-import { handler, HttpError, json } from '@/server/api';
+import { clientIp, handler, HttpError, json, rateLimit } from '@/server/api';
 
 export const dynamic = 'force-dynamic';
 
 /** GET /api/bookings/:id — public status for the confirmation page (id is an unguessable UUID). */
-export const GET = handler(async (_req: Request, { params }: { params: Promise<{ id: string }> }) => {
+export const GET = handler(async (req: Request, { params }: { params: Promise<{ id: string }> }) => {
+  rateLimit(`bk:${clientIp(req)}`, 60, 60_000);
   const id = z.uuid().safeParse((await params).id);
   if (!id.success) throw new HttpError(404, 'Booking not found');
   const b = await getBooking(id.data);

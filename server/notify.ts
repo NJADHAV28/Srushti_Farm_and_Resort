@@ -90,7 +90,6 @@ export function bookingText(b: BookingRow, event: NotifyEvent, policies?: { chec
     note ? `🗒 Note: ${note}` : null,
     '',
     `Chat with guest: https://wa.me/${waDigits(b.phone)}`,
-    `Admin: ${adminUrl()}`,
   ];
   return lines.filter((l): l is string => l !== null).join('\n').trim();
 }

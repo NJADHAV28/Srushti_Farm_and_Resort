@@ -1,0 +1,27 @@
+// Cloudflare Workers settings for Srushti Farm & Resort (built with @opennextjs/cloudflare).
+// Secrets (DATABASE_URL, JWT_SECRET, …) are NOT kept here — upload them with `npm run cf:secrets`.
+// See DEPLOY-CLOUDFLARE.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "srushti-farm-resort",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "srushti-farm-resort"
+    }
+  ],
+  // next/image resizing through Cloudflare Images (free allowance covers this site's photos).
+  "images": {
+    "binding": "IMAGES"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

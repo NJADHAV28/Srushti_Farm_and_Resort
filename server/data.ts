@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
 import { db, hasDb } from '@/server/db';
 import { DEFAULT_GALLERY, DEFAULT_MENU, DEFAULT_ROOMS, DEFAULT_SETTINGS } from '@/lib/content';
@@ -67,18 +68,24 @@ export async function loadTestimonials(includeHidden = false): Promise<Testimoni
   );
 }
 
-/** Everything the public home page needs, cached and revalidated on admin edits (tag) or every 5 min. */
-export const getSiteContent = unstable_cache(
-  async () => {
-    const [settings, menu, rooms, gallery, testimonials] = await Promise.all([
-      loadSettings(),
-      loadMenu(),
-      loadRooms(),
-      loadGallery(),
-      loadTestimonials(),
-    ]);
-    return { settings, menu, rooms, gallery, testimonials };
-  },
-  ['site-content-v1'],
-  { tags: [SITE_TAG], revalidate: 300 },
-);
+async function loadSiteContent() {
+  const [settings, menu, rooms, gallery, testimonials] = await Promise.all([
+    loadSettings(),
+    loadMenu(),
+    loadRooms(),
+    loadGallery(),
+    loadTestimonials(),
+  ]);
+  return { settings, menu, rooms, gallery, testimonials };
+}
+
+/**
+ * Everything the public pages need.
+ *  • Node / Vercel: cached, refreshed on admin edits (tag) or every 5 min.
+ *  • Cloudflare build (SFR_RENDER_ON_REQUEST=1): read fresh on every request — Workers have no
+ *    shared cache here, so a cached copy could never be refreshed. Shared within one request.
+ */
+export const getSiteContent =
+  process.env.SFR_RENDER_ON_REQUEST === '1'
+    ? cache(loadSiteContent)
+    : unstable_cache(loadSiteContent, ['site-content-v1'], { tags: [SITE_TAG], revalidate: 300 });

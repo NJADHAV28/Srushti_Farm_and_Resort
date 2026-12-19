@@ -23,7 +23,12 @@ function secret(): Uint8Array {
   if (cached) return cached;
   const s = process.env.JWT_SECRET?.trim();
   if (s && s.length >= 32 && !/[<>]/.test(s)) return (cached = new TextEncoder().encode(s));
-  if (process.env.VERCEL) throw new Error('JWT_SECRET must be set to at least 32 random characters');
+  // Live site (production build with a real database, or any cloud host): a real secret is required.
+  const live = process.env.NODE_ENV === 'production' && Boolean(process.env.DATABASE_URL?.trim());
+  const workers = typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
+  if (live || workers || process.env.VERCEL || process.env.CF_PAGES || process.env.CLOUDFLARE_ACCOUNT_ID) {
+    throw new Error('JWT_SECRET must be set to at least 32 random characters');
+  }
   const file = path.join(process.cwd(), '.data', 'jwt-secret');
   let local = '';
   try {

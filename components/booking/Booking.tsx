@@ -8,7 +8,7 @@ import type { Policies } from '@/lib/types';
 import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
 import { CountUp } from '@/components/ui/CountUp';
-import { useLang, useT } from '@/components/i18n/I18nProvider';
+import { useLang, useT, useLocalePath } from '@/components/i18n/I18nProvider';
 import { AvailabilityCalendar } from './AvailabilityCalendar';
 import { PaymentStep, type CreatedBooking } from './PaymentStep';
 
@@ -33,6 +33,7 @@ export function Booking({
 }) {
   const t = useT();
   const b = t.booking;
+  const lp = useLocalePath();
   const lang = useLang();
   const fmt = (iso: string) => formatDate(iso, { day: 'numeric', month: 'short', year: 'numeric' }, lang);
   const today = todayIST();
@@ -51,6 +52,8 @@ export function Booking({
     addons: [] as string[],
     specialRequests: initial?.room ? b.interested(initial.room) : '',
     website: '',
+    // Never pre-ticked: the guest must agree themselves.
+    consent: false,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -260,6 +263,35 @@ export function Booking({
                 <div>
                   <label htmlFor="b-req" className="label">{b.requests}</label>
                   <textarea id="b-req" className="input min-h-[90px]" maxLength={1000} value={form.specialRequests} onChange={(e) => set('specialRequests', e.target.value)} placeholder={b.requestsPh} />
+                </div>
+                <div>
+                  <label htmlFor="b-consent" className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+                    <input
+                      id="b-consent"
+                      type="checkbox"
+                      className="mt-1 h-5 w-5 shrink-0 accent-wine-700"
+                      checked={form.consent}
+                      onChange={(e) => set('consent', e.target.checked)}
+                      aria-invalid={Boolean(errors.consent)}
+                      aria-describedby={errors.consent ? 'b-consent-err' : 'b-consent-note'}
+                    />
+                    <span>
+                      {(() => {
+                        const [a, , c, , e] = t.legal.consent('', '');
+                        return (
+                          <>
+                            {a}
+                            <a href={lp('/terms')} target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">{t.legal.terms}</a>
+                            {c}
+                            <a href={lp('/privacy')} target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">{t.legal.privacy}</a>
+                            {e}
+                          </>
+                        );
+                      })()}
+                    </span>
+                  </label>
+                  <p id="b-consent-note" className="mt-1.5 pl-8 text-xs text-muted">{t.legal.consentNote}</p>
+                  {errors.consent && <p id="b-consent-err" className="mt-1 pl-8 text-sm text-red-700 dark:text-red-300" role="alert">{errors.consent}</p>}
                 </div>
                 {/* Honeypot — invisible to people, bots fill it */}
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" value={form.website} onChange={(e) => set('website', e.target.value)} aria-hidden />

@@ -110,6 +110,8 @@ type NewBooking = {
   guests: number;
   addons: string[];
   specialRequests?: string;
+  /** Version of the Terms/Privacy text the guest accepted (online bookings). */
+  consentVersion?: string;
 };
 
 type OfflineOptions = {
@@ -169,7 +171,8 @@ export async function createBooking(input: NewBooking, offline?: OfflineOptions)
             insert into bookings (
               booking_code, name, phone, email, check_in, check_out, nights, guests,
               room_amount, addons, addons_amount, total_amount, advance_amount, amount_paid, source,
-              special_requests, status, payment_method, paid_at, hold_expires_at, admin_notes
+              special_requests, status, payment_method, paid_at, hold_expires_at, admin_notes,
+              consent_at, consent_version
             ) values (
               ${generateBookingCode()}, ${input.name}, ${input.phone}, ${input.email},
               ${input.checkIn}::date, ${input.checkOut}::date, ${quote.nights}, ${quote.guests},
@@ -180,7 +183,8 @@ export async function createBooking(input: NewBooking, offline?: OfflineOptions)
               ${offline ? (offline.amountPaid > 0 ? offline.paymentMethod : null) : null},
               ${offline && offline.amountPaid > 0 ? new Date() : null},
               ${offline ? null : new Date(Date.now() + env.holdMinutes * 60_000)},
-              ${offline?.adminNote || null}
+              ${offline?.adminNote || null},
+              ${input.consentVersion ? new Date() : null}, ${input.consentVersion || null}
             )
             returning ${tx.unsafe(BOOKING_COLUMNS)}`;
           return row;

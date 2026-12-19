@@ -2,7 +2,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import { ZodError, type ZodTypeAny, type z } from 'zod';
-import { hasDb } from '@/server/db';
+import { db, hasDb } from '@/server/db';
 import { BookingError } from '@/server/bookings';
 import { getAdminFromCookies, type AdminUser } from '@/server/auth/admin';
 import { SITE_TAG } from '@/server/data';
@@ -56,9 +56,43 @@ export function revalidateSite() {
   revalidateTag(SITE_TAG, { expire: 0 });
 }
 
+/**
+ * The visitor's IP as reported by the hosting platform. Cloudflare and Vercel set
+ * cf-connecting-ip / x-real-ip themselves (visitors cannot fake them); x-forwarded-for is the fallback.
+ */
 export function clientIp(req: Request): string {
-  const fwd = req.headers.get('x-forwarded-for');
-  return (fwd?.split(',')[0] || req.headers.get('x-real-ip') || 'unknown').trim();
+  const ip =
+    req.headers.get('cf-connecting-ip') ||
+    req.headers.get('x-real-ip') ||
+    req.headers.get('x-forwarded-for')?.split(',')[0] ||
+    'unknown';
+  return ip.trim().slice(0, 64);
+}
+
+const TOO_MANY = 'Too many requests — please wait a few minutes and try again.';
+
+/**
+ * Rate limit stored in the database, so it holds across server restarts and every serverless
+ * instance. Use for anything that writes data or sends messages. Falls back to the in-memory
+ * limiter if the database is briefly unreachable.
+ */
+export async function rateLimitDb(key: string, limit: number, windowMs: number) {
+  let hits: number;
+  try {
+    const [row] = await db()<{ hits: number }[]>`
+      insert into rate_limits (key, hits, reset_at) values (${key}, 1, now() + ${`${windowMs} milliseconds`}::interval)
+      on conflict (key) do update set
+        hits = case when rate_limits.reset_at < now() then 1 else rate_limits.hits + 1 end,
+        reset_at = case when rate_limits.reset_at < now() then excluded.reset_at else rate_limits.reset_at end
+      returning hits`;
+    hits = row.hits;
+    // Occasionally clear out old counters.
+    if (Math.random() < 0.02) await db()`delete from rate_limits where reset_at < now() - interval '1 day'`;
+  } catch (err) {
+    if (err instanceof HttpError) throw err;
+    return rateLimit(key, limit, windowMs);
+  }
+  if (hits > limit) throw new HttpError(429, TOO_MANY);
 }
 
 /** Tiny per-instance rate limiter for public endpoints (best effort on serverless). */
@@ -71,5 +105,5 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
     if (buckets.size > 5000) for (const [k, v] of buckets) if (v.reset < now) buckets.delete(k);
     return;
   }
-  if (++b.count > limit) throw new HttpError(429, 'Too many requests — please wait a minute and try again.');
+  if (++b.count > limit) throw new HttpError(429, TOO_MANY);
 }

@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- this config file is CommonJS
+const os = require('node:os');
+
 const isDev = process.env.NODE_ENV !== 'production';
 // Set by `npm run cf:build` (scripts/cf-build.mjs): building for Cloudflare Workers.
 const forCloudflare = process.env.SFR_TARGET === 'cloudflare';
@@ -47,8 +50,25 @@ const securityHeaders = [
   { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
 ];
 
+/**
+ * `npm run dev` only: this computer's own network addresses, so the site also works when opened from
+ * a phone on the same Wi-Fi (http://192.168.x.x:3000). Without this, Next.js blocks its dev scripts
+ * for that address and the page shows but no button, map or gallery works. Read at start-up:
+ * restart `npm run dev` after changing Wi-Fi. EXTRA_DEV_ORIGINS adds hostnames (comma separated),
+ * e.g. a tunnel address.
+ */
+function devOrigins() {
+  const own = Object.values(os.networkInterfaces())
+    .flat()
+    .filter((a) => a && a.family === 'IPv4' && !a.internal)
+    .map((a) => a.address);
+  const extra = (process.env.EXTRA_DEV_ORIGINS || '').split(',').map((h) => h.trim()).filter(Boolean);
+  return [...new Set(['127.0.0.1', ...own, ...extra])];
+}
+
 const nextConfig = {
   reactStrictMode: true,
+  ...(isDev ? { allowedDevOrigins: devOrigins() } : {}),
   poweredByHeader: false,
   // Don't auto-generate AGENTS.md in the project root.
   agentRules: false,
@@ -60,6 +80,13 @@ const nextConfig = {
   },
   // Native / WASM packages used on the server only (built-in local database + Postgres driver).
   // Cloudflare: everything is bundled into the Worker and the built-in local database is left out.
+  // Self-contained server in .next/standalone (Hostinger turns this on by itself; NEXT_OUTPUT=standalone for a VPS).
+  ...(!forCloudflare && process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' } : {}),
+  // Safety net: never copy the local database, secrets or other build output into .next/standalone.
+  // (Runtime paths in server/local-db.ts and server/auth/session.ts carry /*turbopackIgnore*/ for the same reason.)
+  outputFileTracingExcludes: {
+    '*': ['.data/**', '.env*', '.dev.vars*', '.open-next/**', '.wrangler/**', '.git/**', 'srushti-hostinger.zip'],
+  },
   serverExternalPackages: forCloudflare ? [] : ['@electric-sql/pglite', '@electric-sql/pglite-socket', 'postgres'],
   ...(forCloudflare
     ? {

@@ -257,7 +257,7 @@ export function Gallery({ images }: { images: GalleryImage[] }) {
               </button>
             </div>
             <p className="mx-auto max-w-2xl px-6 pt-3 text-center text-sm text-cream-100/80">{alt(shown[viewer])}</p>
-            <div className="no-scrollbar flex justify-center gap-2 overflow-x-auto px-4 py-4">
+            <div className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-4 [&>:first-child]:ml-auto [&>:last-child]:mr-auto">
               {shown.map((img, i) => (
                 <button
                   key={img.id}

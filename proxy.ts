@@ -58,8 +58,33 @@ function withNoindex(res: NextResponse) {
   return res;
 }
 
+/**
+ * One public address only: if NEXT_PUBLIC_SITE_URL is https://example.com, requests to
+ * www.example.com are redirected there (and the other way round). Some hosts (e.g. Hostinger)
+ * run each of the two addresses as its own server process, which would otherwise keep separate
+ * caches; it also avoids duplicate pages for search engines.
+ */
+function canonicalHostRedirect(req: NextRequest): NextResponse | null {
+  const site = siteUrlFromEnv();
+  if (!site) return null;
+  let target: URL;
+  try {
+    target = new URL(site);
+  } catch {
+    return null;
+  }
+  const host = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '').split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
+  const want = target.hostname.toLowerCase();
+  if (!host || host === want) return null;
+  if (host !== 'www.' + want && 'www.' + host !== want) return null; // only the www / bare-domain twin
+  const url = new URL(req.nextUrl.pathname + req.nextUrl.search, target.origin);
+  return NextResponse.redirect(url, 308);
+}
+
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const twin = canonicalHostRedirect(req);
+  if (twin) return twin;
   const secretPath = adminPath();
 
   // ── Admin ────────────────────────────────────────────────────────

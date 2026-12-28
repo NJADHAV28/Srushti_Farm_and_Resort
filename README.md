@@ -72,6 +72,8 @@ npm test                         # pricing unit tests
   inside the dev server, stored in `.data/pglite`, with all tables + sample rooms, gallery, menu and prices created
   automatically. Booking, availability, payments (UPI) and the admin panel all work. `npm run db:reset-local`
   (with the server stopped) wipes it for a fresh start.
+- **Testing on a phone:** connect it to the same Wi-Fi and open the "Network" address that `npm run dev` prints
+  (e.g. `http://192.168.1.5:3000`). After changing Wi-Fi, restart `npm run dev`; otherwise the page shows but no button works.
 - Admin: `http://localhost:3000/<ADMIN_PATH>` (default `/srushti-admin`). `/sfr-console` deliberately returns 404.
 - `JWT_SECRET` is optional locally (a random one is generated into `.data/`); it is **required** on Vercel.
 - Template placeholders copied from `.env.example` are ignored, so a half-filled file never breaks the site.
@@ -141,6 +143,10 @@ Every **online booking**, every **UPI advance submitted** (with the UTR to verif
 ### Or deploy on Cloudflare Workers
 
 Run `npx wrangler login`, then `npm run cf:secrets`, then `npm run cf:deploy`. Step-by-step guide, including Supabase setup, plan and costs, custom domain, and troubleshooting: **[DEPLOY-CLOUDFLARE.md](DEPLOY-CLOUDFLARE.md)**.
+
+### Or deploy on Hostinger (Node.js web app)
+
+Push to GitHub or run `npm run hostinger:zip`, then create a Node.js app in hPanel and add the environment variables. Step-by-step guide: **[DEPLOY-HOSTINGER.md](DEPLOY-HOSTINGER.md)**.
 
 ## 7. Security notes
 

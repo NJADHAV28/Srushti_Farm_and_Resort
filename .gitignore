@@ -21,3 +21,4 @@ cloudflare-env.d.ts
 
 # Claude Code working copies (separate checkouts, never commit)
 /.claude/worktrees/
+/srushti-hostinger.zip

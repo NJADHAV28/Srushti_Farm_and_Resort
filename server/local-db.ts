@@ -14,7 +14,7 @@ import { realEnv } from '@/lib/placeholder';
  */
 const PORT = Number(process.env.LOCAL_DB_PORT || 54329);
 const HOST = '127.0.0.1';
-const ROOT = process.cwd();
+const ROOT = /*turbopackIgnore: true*/ process.cwd(); // runtime folder; not a build-time file reference
 
 export function localDbEnabled(): boolean {
   return !realEnv(process.env.DATABASE_URL) && !process.env.VERCEL && process.env.LOCAL_DB !== 'off';
@@ -50,7 +50,7 @@ function portInUse(): Promise<boolean> {
 type PGliteLike = { exec: (sql: string) => Promise<unknown>; query: <T>(sql: string, params?: unknown[]) => Promise<{ rows: T[] }> };
 
 async function migrate(db: PGliteLike) {
-  const dir = path.join(ROOT, 'db', 'migrations');
+  const dir = path.join(/*turbopackIgnore: true*/ ROOT, 'db', 'migrations');
   await db.exec(`create table if not exists schema_migrations (name text primary key, applied_at timestamptz not null default now())`);
   const done = new Set((await db.query<{ name: string }>('select name from schema_migrations')).rows.map((r) => r.name));
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.sql')).sort()) {
@@ -60,7 +60,7 @@ async function migrate(db: PGliteLike) {
   }
   const { rows } = await db.query<{ n: number }>('select count(*)::int as n from rooms');
   if (!rows[0]?.n) {
-    await db.exec(fs.readFileSync(path.join(ROOT, 'db', 'seed.sql'), 'utf8'));
+    await db.exec(fs.readFileSync(path.join(/*turbopackIgnore: true*/ ROOT, 'db', 'seed.sql'), 'utf8'));
     await db.exec(fs.readFileSync(path.join(dir, '002_marathi.sql'), 'utf8'));
     console.log('[local-db] seeded sample data (rooms, gallery, menu, prices)');
   }
@@ -73,7 +73,7 @@ async function start(): Promise<void> {
   const { btree_gist } = await import('@electric-sql/pglite/contrib/btree_gist');
   const { PGLiteSocketServer } = await import('@electric-sql/pglite-socket');
 
-  const dataDir = process.env.LOCAL_DB_DIR ? path.resolve(ROOT, process.env.LOCAL_DB_DIR) : path.join(ROOT, '.data', 'pglite');
+  const dataDir = process.env.LOCAL_DB_DIR ? path.resolve(/*turbopackIgnore: true*/ ROOT, process.env.LOCAL_DB_DIR) : path.join(/*turbopackIgnore: true*/ ROOT, '.data', 'pglite');
   fs.mkdirSync(dataDir, { recursive: true });
   const db = await PGlite.create({ dataDir, extensions: { btree_gist } });
   await migrate(db as unknown as PGliteLike);

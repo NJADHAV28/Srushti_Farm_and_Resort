@@ -2,7 +2,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import { ZodError, type ZodTypeAny, type z } from 'zod';
-import { db, hasDb } from '@/server/db';
+import { db, hasDb, onWorkers } from '@/server/db';
 import { BookingError } from '@/server/bookings';
 import { getAdminFromCookies, type AdminUser } from '@/server/auth/admin';
 import { SITE_TAG } from '@/server/data';
@@ -60,9 +60,18 @@ export function revalidateSite() {
  * The visitor's IP as reported by the hosting platform. Cloudflare and Vercel set
  * cf-connecting-ip / x-real-ip themselves (visitors cannot fake them); x-forwarded-for is the fallback.
  */
+/**
+ * The visitor's IP, used only as the key for rate limits.
+ * - Cloudflare Workers: `cf-connecting-ip`, set by Cloudflare and impossible for visitors to fake.
+ * - CLIENT_IP_HEADER (optional): name of the header your host's proxy sets to the real visitor IP.
+ * - Otherwise (Vercel, Hostinger, VPS behind a proxy): x-real-ip, then the first x-forwarded-for entry.
+ * `cf-connecting-ip` is ignored outside Cloudflare, where a visitor could send it to dodge rate limits.
+ */
 export function clientIp(req: Request): string {
+  const custom = process.env.CLIENT_IP_HEADER?.trim().toLowerCase();
   const ip =
-    req.headers.get('cf-connecting-ip') ||
+    (onWorkers ? req.headers.get('cf-connecting-ip') : null) ||
+    (custom ? req.headers.get(custom)?.split(',')[0] : null) ||
     req.headers.get('x-real-ip') ||
     req.headers.get('x-forwarded-for')?.split(',')[0] ||
     'unknown';

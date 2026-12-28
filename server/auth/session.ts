@@ -29,7 +29,7 @@ function secret(): Uint8Array {
   if (live || workers || process.env.VERCEL || process.env.CF_PAGES || process.env.CLOUDFLARE_ACCOUNT_ID) {
     throw new Error('JWT_SECRET must be set to at least 32 random characters');
   }
-  const file = path.join(process.cwd(), '.data', 'jwt-secret');
+  const file = path.join(/*turbopackIgnore: true*/ process.cwd(), '.data', 'jwt-secret');
   let local = '';
   try {
     local = fs.readFileSync(file, 'utf8').trim();

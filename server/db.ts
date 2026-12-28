@@ -21,7 +21,7 @@ export const onWorkers = typeof navigator !== 'undefined' && navigator.userAgent
 
 function create(): Sql {
   if (env.databaseUrl) {
-    return postgres(env.databaseUrl, {
+    const options: postgres.Options<Record<string, postgres.PostgresType>> = {
       // Workers: a small client per request (sockets cannot be shared between requests).
       max: onWorkers ? 3 : Number(process.env.DB_POOL_MAX ?? 5),
       // Opening a connection takes over a second when the database is far away, so an always-running
@@ -34,7 +34,15 @@ function create(): Sql {
       ssl: /localhost|127\.0\.0\.1/.test(env.databaseUrl) || process.env.DB_SSL === 'false' ? false : 'require',
       transform: { undefined: null },
       onnotice: () => {},
-    });
+    };
+    // One query at a time per connection (max_pipeline 0: supported by the driver, missing from its
+    // typings). Otherwise the driver sends the next query while one is still running, and Supabase's
+    // pooler (port 6543) never answers it: pages then hung for 10 s to minutes.
+    const sql = postgres(env.databaseUrl, { ...options, ...({ max_pipeline: 0 } as object) });
+    // Transactions do not work with that setting, so they get their own connections. Inside a
+    // transaction always await one query before sending the next.
+    const transactions = postgres(env.databaseUrl, { ...options, max: 2 });
+    return Object.assign(sql, { begin: transactions.begin });
   }
   // `socket` is supported by postgres.js at runtime (src/connection.js) but missing from its typings.
   type LocalOptions = postgres.Options<Record<string, postgres.PostgresType>> & { socket: () => Promise<import('node:net').Socket> };

@@ -21,6 +21,8 @@
   "images": {
     "binding": "IMAGES"
   },
+  // Run near the database instead of near the visitor: each page asks the database several questions.
+  "placement": { "mode": "smart" },
   "observability": {
     "enabled": true
   }

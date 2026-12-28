@@ -94,7 +94,7 @@ Login is locked for 15 minutes after 5 failed attempts (per IP and per username,
 
 ## 4. Media
 
-The 9 photos from the Google Drive folder are already converted to WebP in `public/media/photos/…` with descriptive alt text, grouped by area, plus `public/og.jpg`. `next/image` serves AVIF/WebP at responsive sizes with blur placeholders; the 3D tour reuses the same optimiser for small, compressed textures on phones.
+The 9 photos from the Google Drive folder are already converted to WebP in `public/media/photos/…` with descriptive alt text, grouped by area, plus `public/og.jpg`. `next/image` serves AVIF/WebP at responsive sizes with blur placeholders.
 
 **Hero video.** `public/media/video/` holds the hero made from the Drive clip `IMG_2275.MOV` (4K 60fps HEVC, 10-bit HLG HDR, 92 s): the 8 s → 32 s outdoor walk-through (sign → fountain → pool), tone-mapped HDR → SDR, 30 fps, no audio:
 `hero-1080.mp4` (H.264, faststart), `hero-1080.webm` (VP9), `hero-720.mp4` (phones, also used with Data-Saver off) and `hero-poster.webp` (instant first paint / LCP).
@@ -131,9 +131,11 @@ Every **online booking**, every **UPI advance submitted** (with the UTR to verif
 - **WhatsApp (Meta Cloud API, official):** `WHATSAPP_PROVIDER=meta`, `WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, and an approved template (`WHATSAPP_TEMPLATE_NAME`) whose body contains one variable `{{1}}` (the summary is passed into it). Without a template Meta only delivers inside a 24-hour chat window.
 - **Email (Resend):** `RESEND_API_KEY`. Without a verified domain Resend only delivers to your Resend account email — use that address as the alert email.
 
+**Going live: start with [DEPLOY.md](DEPLOY.md)** (`npm run deploy:check` tells you what is missing).
+
 ## 6. Deploy on Vercel
 
-1. **Supabase**: create a project (region Mumbai `ap-south-1`). Copy the *Transaction pooler* URI (port 6543) → `DATABASE_URL`, and the *Session pooler* URI (5432) → `MIGRATION_DATABASE_URL`. Run `npm run db:seed` once from your machine.
+1. **Supabase**: create a project (set the same region in `vercel.json`; it is `sin1`, Singapore, now). Copy the *Transaction pooler* URI (port 6543) → `DATABASE_URL`, and the *Session pooler* URI (5432) → `MIGRATION_DATABASE_URL`. Run `npm run db:seed` once from your machine.
 2. Storage → create a **public** bucket `media`. Copy the project URL and `service_role` key.
 3. Push this repo to GitHub → Vercel → *Import project* (framework auto-detected).
 4. Add every variable from `.env.example` (Production + Preview). Set `NEXT_PUBLIC_SITE_URL` to the final domain and choose an unguessable `ADMIN_PATH`.
@@ -157,7 +159,7 @@ Push to GitHub or run `npm run hostinger:zip`, then create a Node.js app in hPan
 
 ## 8. Performance & accessibility
 
-- Three.js is code-split and only loaded when the tour approaches the viewport; rendering pauses off-screen; phones get DPR ≤ 1.5, no MSAA, 5 panels, 640 px textures, fewer particles. Depth-of-field is faked with mip-level texture bias (no post-processing pass).
+- Most sections are plain HTML; each visitor downloads one language; the admin tabs and form checks load when needed.
 - `prefers-reduced-motion`: animations are switched off.
 - Google Map iframe is injected only when the section is near the viewport.
 - Skip link, focus rings, labelled controls, alt text on every photo, keyboard-operable calendar, carousel, menu, accordion and lightbox.

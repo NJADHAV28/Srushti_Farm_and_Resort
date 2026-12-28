@@ -35,7 +35,8 @@ export const env = {
   callmebotEndpoint: realEnv(process.env.CALLMEBOT_ENDPOINT) || 'https://api.callmebot.com/whatsapp.php',
   resendEndpoint: realEnv(process.env.RESEND_ENDPOINT) || 'https://api.resend.com/emails',
 
-  supabaseUrl: realEnv(process.env.NEXT_PUBLIC_SUPABASE_URL),
+  // Only the address: Supabase also shows it with /rest/v1/ behind it, which breaks photo uploads.
+  supabaseUrl: realEnv(process.env.NEXT_PUBLIC_SUPABASE_URL).replace(/^(https?:\/\/[^/]+).*$/, '$1'),
   supabaseServiceKey: realEnv(process.env.SUPABASE_SERVICE_ROLE_KEY),
   supabaseBucket: realEnv(process.env.SUPABASE_STORAGE_BUCKET) || 'media',
 

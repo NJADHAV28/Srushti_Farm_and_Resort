@@ -5,6 +5,7 @@
 -- or drop tables, and it can never delete bookings or admin accounts. The database OWNER
 -- (e.g. `postgres` on Supabase) is used only for migrations (MIGRATION_DATABASE_URL).
 --
+-- Easiest: `npm run db:limit` does all of this and updates .env.local. By hand:
 -- Run once as the owner, AFTER `npm run db:seed`, replacing the password:
 --   psql "$MIGRATION_DATABASE_URL" -v app_password="'a-long-random-password'" -f db/roles.sql
 -- (or paste into Supabase → SQL editor after replacing :app_password with the quoted password)

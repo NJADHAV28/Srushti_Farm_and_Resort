@@ -4,6 +4,7 @@ out
 .env
 .env.local
 .env*.local
+.env.local.before-limit
 *.tsbuildinfo
 .vercel
 /media-source

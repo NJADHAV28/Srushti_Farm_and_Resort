@@ -41,8 +41,8 @@ npx wrangler login
    npm run db:seed         # first time only: starting menu, rooms and gallery
    ```
 
-4. *(Recommended)* Use a limited database account: run `db/roles.sql` in the Supabase SQL editor
-   (its comments explain how). Then put that user in `DATABASE_URL` instead of `postgres`.
+4. *(Recommended)* Use a limited database account: run `npm run db:limit` once. It creates the account,
+   tests it and updates `.env.local` for you.
 
 ---
 

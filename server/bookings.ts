@@ -4,10 +4,16 @@ import { db, pgCode, PG } from '@/server/db';
 import { env } from '@/server/env';
 import { addDays, nightsBetween, todayIST } from '@/lib/dates';
 import { advanceFor, quoteStay, type Quote } from '@/lib/pricing';
-import { loadSettings } from '@/server/data';
+import { readSettings } from '@/server/data';
 import type { BookingRow } from '@/lib/types';
 
 export const ACTIVE_STATUSES = ['pending_payment', 'pending_verification', 'paid', 'confirmed'] as const;
+
+/** The database refuses longer stays (bookings.nights check). */
+const MAX_NIGHTS = 30;
+
+/** Every change that takes or frees dates runs one at a time under this transaction lock. */
+export const DATES_LOCK = 727001;
 
 export class BookingError extends Error {
   constructor(
@@ -87,11 +93,12 @@ export async function buildQuote(
   input: { checkIn: string; checkOut: string; guests: number; addons: string[] },
   opts: { admin?: boolean } = {},
 ): Promise<Quote> {
-  const settings = await loadSettings();
+  const settings = await readSettings();
   const nights = nightsBetween(input.checkIn, input.checkOut);
   const today = todayIST();
   if (input.checkIn < (opts.admin ? addDays(today, -1) : today)) throw new BookingError('Check-in date is in the past');
   if (input.checkIn > addDays(today, 540)) throw new BookingError('Bookings open up to 18 months ahead');
+  if (nights > MAX_NIGHTS) throw new BookingError(`A booking can be at most ${MAX_NIGHTS} nights. Split longer stays into two bookings.`);
   if (!opts.admin && nights > settings.pricing.maxNights) {
     throw new BookingError(`Stays are limited to ${settings.pricing.maxNights} nights online — please call us for longer stays`);
   }
@@ -136,14 +143,14 @@ type OfflineOptions = {
  */
 export async function createBooking(input: NewBooking, offline?: OfflineOptions): Promise<{ booking: BookingRow; quote: Quote }> {
   const quote = await buildQuote(input, { admin: Boolean(offline) });
-  const settings = offline ? null : await loadSettings();
+  const settings = offline ? null : await readSettings();
   const total = offline?.totalOverride ?? quote.total;
   const advance = offline ? Math.min(offline.amountPaid, total) : advanceFor(total, settings!.pricing);
   const sql = db();
 
   try {
     const booking = await sql.begin(async (tx) => {
-      await tx`select pg_advisory_xact_lock(727001)`;
+      await tx`select pg_advisory_xact_lock(${DATES_LOCK})`;
       await expireStaleHolds(tx as unknown as typeof sql);
 
       const blocked = await tx`

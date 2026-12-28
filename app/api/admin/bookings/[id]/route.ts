@@ -22,11 +22,15 @@ export const PATCH = handler(async (req: Request, { params }: { params: Promise<
   const log = (text: string) =>
     sql`update bookings set admin_notes = concat_ws(E'\n', admin_notes, ${stamp(admin.username, text)}::text) where id = ${id}`;
 
+  // Status changes below only apply if the booking is still as we just read it (two admins, or the guest, at once).
+  const changed = () => new HttpError(409, 'This booking was changed a moment ago. Reopen it and try again.');
+
   switch (action) {
     case 'verify_upi': {
       if (b.status !== 'pending_verification') throw new HttpError(409, 'Only bookings awaiting UPI verification can be verified');
       const r = await recordPayment(id, { method: 'upi', kind: 'advance', upiVerified: true });
       if (r.conflict) throw new HttpError(409, 'Those dates are now taken by another booking — refund required');
+      if (!r.booking) throw changed();
       await log(`UPI advance ${formatINR(b.advanceAmount)} verified (UTR ${b.upiUtr})`);
       if (r.booking) await sendBookingPaidEmails(r.booking, (await loadSettings()).contact);
       break;
@@ -34,7 +38,9 @@ export const PATCH = handler(async (req: Request, { params }: { params: Promise<
     case 'reject_upi': {
       if (b.status !== 'pending_verification') throw new HttpError(409, 'Booking is not awaiting UPI verification');
       // Give the guest 24h to pay again; the dates stay held meanwhile.
-      await sql`update bookings set status = 'pending_payment', upi_utr = null, hold_expires_at = now() + interval '24 hours' where id = ${id}`;
+      const rows = await sql`update bookings set status = 'pending_payment', upi_utr = null, hold_expires_at = now() + interval '24 hours'
+                             where id = ${id} and status = ${b.status} returning id`;
+      if (!rows.length) throw changed();
       await log(`UPI UTR ${b.upiUtr} rejected — payment not found`);
       break;
     }
@@ -42,6 +48,7 @@ export const PATCH = handler(async (req: Request, { params }: { params: Promise<
       if (!['pending_payment', 'pending_verification', 'expired'].includes(b.status)) throw new HttpError(409, 'The advance is already recorded or the booking is cancelled');
       const r = await recordPayment(id, { method, kind: 'advance' });
       if (r.conflict) throw new HttpError(409, 'Those dates are now taken by another booking');
+      if (!r.booking) throw changed();
       await log(`Advance ${formatINR(b.advanceAmount)} received by ${method}`);
       if (r.booking) await sendBookingPaidEmails(r.booking, (await loadSettings()).contact);
       break;
@@ -50,18 +57,21 @@ export const PATCH = handler(async (req: Request, { params }: { params: Promise<
       if (b.status === 'cancelled') throw new HttpError(409, 'Booking is cancelled');
       const r = await recordPayment(id, { method, kind: 'full' });
       if (r.conflict) throw new HttpError(409, 'Those dates are now taken by another booking');
+      if (!r.booking) throw changed();
       await log(`Fully paid — balance ${formatINR(b.totalAmount - b.amountPaid)} received by ${method}`);
       break;
     }
     case 'confirm': {
       if (!['paid', 'pending_verification', 'pending_payment'].includes(b.status)) throw new HttpError(409, `Cannot confirm a ${b.status} booking`);
-      await sql`update bookings set status = 'confirmed', hold_expires_at = null where id = ${id}`;
+      const rows = await sql`update bookings set status = 'confirmed', hold_expires_at = null where id = ${id} and status = ${b.status} returning id`;
+      if (!rows.length) throw changed();
       await log('Booking confirmed');
       break;
     }
     case 'cancel': {
       if (b.status === 'cancelled') throw new HttpError(409, 'Already cancelled');
-      await sql`update bookings set status = 'cancelled', hold_expires_at = null where id = ${id}`;
+      const rows = await sql`update bookings set status = 'cancelled', hold_expires_at = null where id = ${id} and status = ${b.status} returning id`;
+      if (!rows.length) throw changed();
       await log(`Cancelled${note ? `: ${note}` : ''}`);
       const fresh = await getBooking(id);
       if (fresh && b.status !== 'expired' && fresh.email) await sendCancellationEmail(fresh);

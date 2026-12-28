@@ -1,5 +1,5 @@
 import { db } from '@/server/db';
-import { loadSettings } from '@/server/data';
+import { readSettings } from '@/server/data';
 import { settingsUpdateSchema } from '@/lib/validation';
 import { handler, json, parseBody, requireAdmin, revalidateSite } from '@/server/api';
 
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export const GET = handler(async () => {
   await requireAdmin();
-  return json({ settings: await loadSettings() });
+  return json({ settings: await readSettings() });
 });
 
 /** PUT { pricing?, addons?, contact?, policies? } — each provided section replaces the stored one. */
@@ -23,5 +23,5 @@ export const PUT = handler(async (req: Request) => {
     }
   });
   revalidateSite();
-  return json({ settings: await loadSettings() });
+  return json({ settings: await readSettings() });
 });

@@ -132,7 +132,7 @@ export function AdminApp({ username }: { username: string }) {
               type="button"
               onClick={() => go(t.id)}
               aria-current={tab === t.id ? 'page' : undefined}
-              className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${tab === t.id ? 'bg-forest-800 text-cream-50 dark:bg-gold-500 dark:text-charcoal-900' : 'hover:bg-ink/5'}`}
+              className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${tab === t.id ? 'bg-forest-800 text-cream-50 dark:bg-cream-50 dark:text-charcoal-900' : 'hover:bg-ink/5'}`}
             >
               <Icon name={t.icon} className="h-4 w-4" /> {t.label}
             </button>

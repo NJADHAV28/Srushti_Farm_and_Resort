@@ -105,6 +105,8 @@ const nextConfig = {
     remotePatterns: supabaseHost ? [{ protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/public/**' }] : [],
   },
   experimental: {
+    // Don't write AGENTS.md upgrade notes into the project either.
+    agentUpgrade: false,
     optimizePackageImports: ['framer-motion'],
   },
   async headers() {

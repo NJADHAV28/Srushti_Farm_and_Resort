@@ -89,7 +89,7 @@ npm test                         # pricing unit tests
   Tiro Devanagari Marathi (headings) and Mukta (body).
 
 ### Admin password
-`ADMIN_PASSWORD` is only used once to create the admin account, hashed with bcrypt (12 rounds). Better: `npm run hash-password -- 'YourPassword'`, put the result in `ADMIN_PASSWORD_HASH` (in single quotes) and delete `ADMIN_PASSWORD`. After the first login, password changes from **Account** are stored (bcrypt) in the DB and sign out every other session.
+`ADMIN_PASSWORD` is only used once to create the admin account, hashed with bcrypt (12 rounds). Better: `npm run hash-password -- 'YourPassword'`, put the result in `ADMIN_PASSWORD_HASH` (the script prints the exact line; every `$` needs a `\` before it in `.env` files) and delete `ADMIN_PASSWORD`. After the first login, password changes from **Account** are stored (bcrypt) in the DB and sign out every other session.
 Login is locked for 15 minutes after 5 failed attempts (per IP and per username, stored in Postgres so it works on serverless).
 
 ## 4. Media
@@ -115,7 +115,7 @@ Online bookings pay an **advance** (default **₹1,000**, editable in Admin → 
 3. Admin → Bookings → **Verify UPI advance** (or *Reject UTR*, which gives the guest 24 h to pay again).
 4. At check-in: **Fully paid** records the balance (cash / UPI / bank).
 
-Set `UPI_ID` in `.env.local` (and in Vercel). Without it the payment step shows a "please call / WhatsApp us" message.
+Set the UPI ID in Admin → Prices & info → UPI payments (asks for the admin password and sends you an alert). `UPI_ID` in the environment is used until one is saved there. Without it the payment step shows a "please call / WhatsApp us" message.
 
 ### Offline (phone / walk-in) bookings
 Admin → Bookings → **Add offline booking**: pick the dates and the panel immediately says whether the period is free or which booking / blocked night it overlaps. Saving creates a *confirmed* offline booking with the amount received. Online and offline bookings share the same table, advisory lock and `EXCLUDE` constraint, so they can never collide.

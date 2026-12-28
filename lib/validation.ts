@@ -113,7 +113,8 @@ export const slotCheckSchema = z
 
 export const blockDatesSchema = z
   .object({ from: isoDate, to: isoDate, reason: cleanText(200).optional() })
-  .refine((v) => v.to >= v.from, { message: '"to" must be on/after "from"', path: ['to'] });
+  .refine((v) => v.to >= v.from, { message: '"to" must be on/after "from"', path: ['to'] })
+  .refine((v) => Date.parse(v.to) - Date.parse(v.from) <= 366 * 86_400_000, { message: 'Block at most one year at a time', path: ['to'] });
 
 export const pricingSchema = z.object({
   groupPrice: z.number().int().min(0).max(1_000_000),
@@ -122,7 +123,8 @@ export const pricingSchema = z.object({
   extraPersonRate: z.number().int().min(0).max(100_000),
   maxGuests: z.number().int().min(1).max(200),
   maxNights: z.number().int().min(1).max(30),
-  advanceAmount: z.number().int().min(0).max(100_000).default(1000),
+  // Must be above zero: online bookings are confirmed by paying it.
+  advanceAmount: z.number().int().min(1, 'The online advance must be at least ₹1').max(100_000).default(1000),
 });
 
 export const addonSchema = z.object({
@@ -154,6 +156,18 @@ export const policiesSchema = z.object({
   rulesMr: z.array(cleanText(400)).max(30).optional().default([]),
 });
 
+/** UPI ID guests pay to. Changing it needs the admin password (it decides where the money goes). */
+export const upiSettingsSchema = z.object({
+  upiId: z
+    .string()
+    .trim()
+    .max(100)
+    .regex(/^[A-Za-z0-9._-]{2,64}@[A-Za-z][A-Za-z0-9]{1,30}$/, 'Enter a valid UPI ID, like name@okhdfcbank')
+    .refine((v) => !/^yourname@/i.test(v), 'Enter your own UPI ID'),
+  payeeName: cleanText(50).pipe(z.string().min(2, 'Enter the name guests should see')),
+  password: z.string().min(1, 'Enter your admin password').max(128),
+});
+
 export const settingsUpdateSchema = z.object({
   pricing: pricingSchema.optional(),
   addons: z.array(addonSchema).max(20).optional(),
@@ -161,10 +175,18 @@ export const settingsUpdateSchema = z.object({
   policies: policiesSchema.optional(),
 });
 
-const mediaUrl = z
-  .string()
-  .max(500)
-  .refine((v) => (v.startsWith('/media/') && !v.includes('..')) || /^https:\/\/[^\s"'<>]+$/.test(v), 'Must be a /media/ path or https URL');
+/** Photos/videos: the site's own /media/ files or uploads in our Supabase Storage. Browsers block anything else. */
+function isOwnMedia(v: string): boolean {
+  if (/[\s"'<>\\]/.test(v) || v.includes('..')) return false;
+  if (v.startsWith('/media/')) return true;
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && u.host === new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').host && u.pathname.startsWith('/storage/v1/object/public/');
+  } catch {
+    return false;
+  }
+}
+const mediaUrl = z.string().max(500).refine(isOwnMedia, 'Use the Upload button, or a /media/ path. Links to other websites are not allowed');
 
 export const menuItemSchema = z.object({
   name: cleanText(80).pipe(z.string().min(2)),

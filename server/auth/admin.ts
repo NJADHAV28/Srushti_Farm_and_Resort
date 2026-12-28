@@ -27,6 +27,10 @@ export async function ensureAdminUser(): Promise<void> {
   if (!env.adminUsername || (!env.adminPasswordHash && !env.adminPassword)) {
     throw new Error('Set ADMIN_USERNAME and ADMIN_PASSWORD_HASH (or ADMIN_PASSWORD) to bootstrap the admin account');
   }
+  if (env.adminPasswordHash && !/^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/.test(env.adminPasswordHash)) {
+    // Storing a damaged hash would lock the owner out for good.
+    throw new Error('ADMIN_PASSWORD_HASH is not a valid bcrypt hash. Create it with scripts/hash-password.mjs; in .env files write every $ as \\$');
+  }
   const hash = env.adminPasswordHash || (await bcrypt.hash(env.adminPassword, BCRYPT_ROUNDS));
   await sql`insert into admin_users (username, password_hash) values (${env.adminUsername}, ${hash}) on conflict (username) do nothing`;
 }

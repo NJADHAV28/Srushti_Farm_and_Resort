@@ -18,18 +18,26 @@ async function safe<T>(label: string, fallback: T, fn: () => Promise<T>): Promis
   }
 }
 
+/**
+ * The saved settings; throws when the database cannot be read. Use this wherever money or saving is
+ * involved, so a brief database problem can never charge the built-in default prices or let the
+ * admin panel overwrite the real settings with defaults.
+ */
+export async function readSettings(): Promise<SiteSettings> {
+  const rows = await db()<{ key: string; value: unknown }[]>`select key, value from settings`;
+  const map = Object.fromEntries(rows.map((r) => [r.key, r.value])) as Partial<SiteSettings>;
+  return {
+    pricing: { ...DEFAULT_SETTINGS.pricing, ...(map.pricing ?? {}) },
+    addons: map.addons ?? DEFAULT_SETTINGS.addons,
+    contact: { ...DEFAULT_SETTINGS.contact, ...(map.contact ?? {}) },
+    policies: { ...DEFAULT_SETTINGS.policies, ...(map.policies ?? {}) },
+    hero: { ...DEFAULT_SETTINGS.hero, ...(map.hero ?? {}) },
+  };
+}
+
+/** Settings for display only: falls back to the built-in defaults when the database is unavailable. */
 export async function loadSettings(): Promise<SiteSettings> {
-  return safe('settings', DEFAULT_SETTINGS, async () => {
-    const rows = await db()<{ key: string; value: unknown }[]>`select key, value from settings`;
-    const map = Object.fromEntries(rows.map((r) => [r.key, r.value])) as Partial<SiteSettings>;
-    return {
-      pricing: { ...DEFAULT_SETTINGS.pricing, ...(map.pricing ?? {}) },
-      addons: map.addons ?? DEFAULT_SETTINGS.addons,
-      contact: { ...DEFAULT_SETTINGS.contact, ...(map.contact ?? {}) },
-      policies: { ...DEFAULT_SETTINGS.policies, ...(map.policies ?? {}) },
-      hero: { ...DEFAULT_SETTINGS.hero, ...(map.hero ?? {}) },
-    };
-  });
+  return safe('settings', DEFAULT_SETTINGS, readSettings);
 }
 
 export async function loadMenu(includeUnavailable = false): Promise<MenuItem[]> {
@@ -68,15 +76,28 @@ export async function loadTestimonials(includeHidden = false): Promise<Testimoni
   );
 }
 
-async function loadSiteContent() {
+async function loadSiteContent(settingsFrom: () => Promise<SiteSettings> = loadSettings) {
   const [settings, menu, rooms, gallery, testimonials] = await Promise.all([
-    loadSettings(),
+    settingsFrom(),
     loadMenu(),
     loadRooms(),
     loadGallery(),
     loadTestimonials(),
   ]);
   return { settings, menu, rooms, gallery, testimonials };
+}
+
+// Throws when settings cannot be read, so default prices are never kept in the cache.
+const cachedSiteContent = unstable_cache(() => loadSiteContent(readSettings), ['site-content-v1'], { tags: [SITE_TAG], revalidate: 300 });
+
+async function siteContentWithCache() {
+  if (!hasDb()) return loadSiteContent();
+  try {
+    return await cachedSiteContent();
+  } catch (err) {
+    console.error('[data] site content failed, using fallback:', (err as Error).message);
+    return loadSiteContent();
+  }
 }
 
 /**
@@ -87,5 +108,5 @@ async function loadSiteContent() {
  */
 export const getSiteContent =
   process.env.SFR_RENDER_ON_REQUEST === '1'
-    ? cache(loadSiteContent)
-    : unstable_cache(loadSiteContent, ['site-content-v1'], { tags: [SITE_TAG], revalidate: 300 });
+    ? cache(() => loadSiteContent())
+    : siteContentWithCache;

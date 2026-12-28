@@ -58,8 +58,8 @@ Check that `.env.local` has:
 | `JWT_SECRET` | Random 64+ characters. Generate: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
 | `ADMIN_PATH` | Your secret admin URL: **at least 16 characters**, letters, numbers and `-` only, not `srushti-admin`. Otherwise the admin panel stays hidden (404). |
 | `ADMIN_USERNAME` | Admin login name |
-| `ADMIN_PASSWORD_HASH` | `npm run hash-password -- 'YourStrongPassword'`, then paste the result in single quotes and delete `ADMIN_PASSWORD` |
-| `UPI_ID`, `UPI_PAYEE_NAME` | For the ₹1000 advance |
+| `ADMIN_PASSWORD_HASH` | `npm run hash-password -- 'YourStrongPassword'`, then paste the `.env.local` line it prints and delete `ADMIN_PASSWORD` |
+| `UPI_ID`, `UPI_PAYEE_NAME` | For the ₹1000 advance. Optional: a UPI ID saved in the admin panel is used instead |
 | optional | `CALLMEBOT_API_KEY`, `OWNER_WHATSAPP_NUMBER`, `WHATSAPP_*`, `RESEND_API_KEY`, `EMAIL_FROM`, `OWNER_NOTIFY_EMAIL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`, `BOOKING_HOLD_MINUTES` |
 
 Upload them:

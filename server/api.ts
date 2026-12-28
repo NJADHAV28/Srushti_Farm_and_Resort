@@ -4,7 +4,7 @@ import { revalidateTag } from 'next/cache';
 import { ZodError, type ZodTypeAny, type z } from 'zod';
 import { db, hasDb, onWorkers, PG, pgCode } from '@/server/db';
 import { BookingError } from '@/server/bookings';
-import { getAdminFromCookies, type AdminUser } from '@/server/auth/admin';
+import { getAdminFromCookies, verifyPassword, type AdminUser } from '@/server/auth/admin';
 import { SITE_TAG } from '@/server/data';
 
 export class HttpError extends Error {
@@ -16,10 +16,32 @@ export class HttpError extends Error {
 export const json = (data: unknown, init?: number | ResponseInit) =>
   NextResponse.json(data, typeof init === 'number' ? { status: init } : init);
 
+const MAX_BODY_BYTES = 64 * 1024;
+
+/** Reads the body but stops at 64 KB, also when the sender leaves out Content-Length (which proxy.ts checks). */
+async function readLimited(req: Request): Promise<string> {
+  const reader = req.body?.getReader();
+  if (!reader) return '';
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => {});
+      throw new HttpError(413, 'Request too large');
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
 export async function parseBody<S extends ZodTypeAny>(req: Request, schema: S): Promise<z.output<S>> {
   let body: unknown;
+  const text = await readLimited(req);
   try {
-    body = await req.json();
+    body = JSON.parse(text);
   } catch {
     throw new HttpError(400, 'Invalid JSON body');
   }
@@ -55,15 +77,22 @@ export async function requireAdmin(): Promise<AdminUser> {
   return admin;
 }
 
+/**
+ * Re-checks the signed-in admin's password before a sensitive change, with a limit on guesses:
+ * someone who finds an open session must not be able to work the password out.
+ */
+export async function confirmPassword(admin: AdminUser, password: string): Promise<void> {
+  await rateLimitDb(`pwcheck:${admin.id}`, 8, 15 * 60_000);
+  // 400, not 401: the session itself is still valid.
+  if (!(await verifyPassword(admin, password))) throw new HttpError(400, 'Current password is incorrect');
+  await db()`delete from rate_limits where key = ${`pwcheck:${admin.id}`}`.catch(() => {});
+}
+
 export function revalidateSite() {
   // expire immediately so admin edits show on the very next page load
   revalidateTag(SITE_TAG, { expire: 0 });
 }
 
-/**
- * The visitor's IP as reported by the hosting platform. Cloudflare and Vercel set
- * cf-connecting-ip / x-real-ip themselves (visitors cannot fake them); x-forwarded-for is the fallback.
- */
 /**
  * The visitor's IP, used only as the key for rate limits.
  * - Cloudflare Workers: `cf-connecting-ip`, set by Cloudflare and impossible for visitors to fake.

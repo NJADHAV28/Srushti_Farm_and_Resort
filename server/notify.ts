@@ -156,6 +156,23 @@ export async function notifyOwner(event: NotifyEvent, b: BookingRow): Promise<No
   }
 }
 
+/** Security alert: the UPI ID guests pay to was changed. Always sent (cannot be switched off); never throws. */
+export async function notifyUpiChanged(change: { from: string; to: string; payeeName: string; by: string }): Promise<void> {
+  try {
+    const s = await loadNotifySettings();
+    const title = 'UPI ID changed';
+    const warn = 'If this was not you, change your admin password and correct the UPI ID right away.';
+    await Promise.all([
+      s.email
+        ? sendEmail(s.email, `⚠️ ${title} · Srushti Farm & Resort`, layout(title, `<p>Guests now pay the booking advance to <b>${esc(change.to)}</b> (${esc(change.payeeName)}).</p><p>Before: ${esc(change.from || 'not set')}<br/>Changed by: ${esc(change.by)}</p><p><b>${warn}</b></p>`))
+        : null,
+      s.whatsapp ? sendWhatsApp(s.whatsapp, `⚠️ *${title}*\nGuests now pay to: ${change.to} (${change.payeeName})\nBefore: ${change.from || 'not set'}\nChanged by: ${change.by}\n${warn}`) : null,
+    ]);
+  } catch (err) {
+    console.error('[notify] UPI change alert failed', (err as Error).message);
+  }
+}
+
 /** What the admin panel shows about the alert setup (no secrets). */
 export async function notifyStatus() {
   const s = await loadNotifySettings();

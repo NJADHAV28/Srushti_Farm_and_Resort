@@ -12,7 +12,8 @@ export const env = {
 
   adminUsername: realEnv(process.env.ADMIN_USERNAME),
   adminPassword: realEnv(process.env.ADMIN_PASSWORD),
-  adminPasswordHash: realEnv(process.env.ADMIN_PASSWORD_HASH),
+  // "\$" is how a $ is written in .env files; accept it from any source (Cloudflare secrets, hPanel…).
+  adminPasswordHash: realEnv(process.env.ADMIN_PASSWORD_HASH).replace(/\\\$/g, '$').replace(/^'(.*)'$/, '$1'),
   jwtSecret: realEnv(process.env.JWT_SECRET),
 
   upiId: realEnv(process.env.UPI_ID),

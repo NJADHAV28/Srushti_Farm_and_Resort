@@ -71,8 +71,8 @@ after changing them Hostinger has to rebuild (it does that automatically).
 | `JWT_SECRET` | 64 random characters. Generate on your PC: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
 | `ADMIN_PATH` | Secret admin address, **16+ characters**, letters, numbers, `-` or `_` (not `srushti-admin`) |
 | `ADMIN_USERNAME` | Admin login name |
-| `ADMIN_PASSWORD_HASH` | Output of `npm run hash-password -- 'YourStrongPassword'` (no quotes needed in hPanel) |
-| `UPI_ID`, `UPI_PAYEE_NAME` | For the ₹1000 advance |
+| `ADMIN_PASSWORD_HASH` | Output of `npm run hash-password -- 'YourStrongPassword'` (use the "hosting panel" value) |
+| `UPI_ID`, `UPI_PAYEE_NAME` | For the ₹1000 advance. Optional: a UPI ID saved in the admin panel is used instead |
 | optional | `NEXT_PUBLIC_CONTACT_PHONE`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`, `CALLMEBOT_API_KEY`, `OWNER_WHATSAPP_NUMBER`, `WHATSAPP_*`, `RESEND_API_KEY`, `EMAIL_FROM`, `OWNER_NOTIFY_EMAIL`, `BOOKING_HOLD_MINUTES` |
 
 Use `ADMIN_PASSWORD_HASH`, not a plain `ADMIN_PASSWORD`.

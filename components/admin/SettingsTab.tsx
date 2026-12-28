@@ -4,6 +4,7 @@ import type { SiteSettings } from '@/lib/types';
 import { nightlyPrice } from '@/lib/pricing';
 import { api, inr } from './api';
 import { NotificationsCard } from './NotificationsCard';
+import { UpiCard } from './UpiCard';
 
 function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
@@ -40,6 +41,7 @@ export function SettingsTab() {
 
   return (
     <div className="grid gap-6 xl:grid-cols-2">
+      <UpiCard />
       <NotificationsCard />
       <section className="card space-y-4 p-6">
         <h2 className="font-serif text-2xl">Room prices</h2>

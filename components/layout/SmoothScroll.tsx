@@ -1,26 +1,9 @@
 'use client';
 import { useEffect } from 'react';
-import Lenis from 'lenis';
 
-/**
- * Light Lenis smooth scrolling for mouse / trackpad only.
- *  • Touch devices keep native scrolling (fastest and most natural on phones).
- *  • Low smoothing (lerp 0.14) so the page follows the wheel closely instead of "floating".
- *  • Lenis runs its own animation frame loop (no GSAP needed).
- *  • Disabled for prefers-reduced-motion.
- */
+/** Section links (#tour, /#tour, /mr#tour) glide to the section when it is on this page. Scrolling itself is the browser's own. */
 export function SmoothScroll() {
   useEffect(() => {
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const touch = matchMedia('(pointer: coarse)').matches;
-
-    let lenis: Lenis | null = null;
-    if (!reduce && !touch) {
-      lenis = new Lenis({ lerp: 0.14, wheelMultiplier: 1, smoothWheel: true, syncTouch: false, autoRaf: true });
-      (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
-    }
-
-    // Section links (#tour, /#tour, /mr#tour) glide to the section when it is on this page.
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const a = (e.target as HTMLElement).closest('a[href*="#"]') as HTMLAnchorElement | null;
@@ -30,17 +13,27 @@ export function SmoothScroll() {
       const el = document.getElementById(decodeURIComponent(url.hash.slice(1)));
       if (!el) return;
       e.preventDefault();
-      if (lenis) lenis.scrollTo(el, { offset: -(document.querySelector("header")?.getBoundingClientRect().height ?? 96) - 8, duration: 1.1 });
-      else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const header = document.querySelector('header')?.getBoundingClientRect().height ?? 96;
+      const offset = () => el.getBoundingClientRect().top - header - 8;
+      window.scrollBy({ top: offset(), behavior: reduce ? 'auto' : 'smooth' });
+      // Sections passed on the way get their real height only then, so correct the end position.
+      let left = 3;
+      const settle = () => {
+        if (left-- > 0 && Math.abs(offset()) > 4) {
+          window.scrollBy({ top: offset(), behavior: 'instant' });
+          setTimeout(settle, 80);
+        }
+      };
+      // Only for this jump: never pull the visitor back once they scroll themselves.
+      const stop = new AbortController();
+      window.addEventListener('scrollend', () => { stop.abort(); settle(); }, { signal: stop.signal });
+      for (const ev of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(ev, () => stop.abort(), { signal: stop.signal, passive: true });
+      setTimeout(() => stop.abort(), 2500);
       history.replaceState(null, '', url.hash);
     };
     document.addEventListener('click', onClick);
-
-    return () => {
-      document.removeEventListener('click', onClick);
-      lenis?.destroy();
-      delete (window as unknown as { __lenis?: Lenis }).__lenis;
-    };
+    return () => document.removeEventListener('click', onClick);
   }, []);
   return null;
 }

@@ -107,7 +107,6 @@ const nextConfig = {
   experimental: {
     // Don't write AGENTS.md upgrade notes into the project either.
     agentUpgrade: false,
-    optimizePackageImports: ['framer-motion'],
   },
   async headers() {
     return [

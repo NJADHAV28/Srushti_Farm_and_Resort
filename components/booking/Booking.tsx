@@ -1,9 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { addDays, formatDate, nightsBetween, todayIST } from '@/lib/dates';
 import { formatINR, quoteStay, type Addon, type PricingConfig, type Quote } from '@/lib/pricing';
-import { bookingCreateSchema } from '@/lib/validation';
 import type { Policies } from '@/lib/types';
 import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
@@ -11,6 +9,9 @@ import { CountUp } from '@/components/ui/CountUp';
 import { useLang, useT, useLocalePath } from '@/components/i18n/I18nProvider';
 import { AvailabilityCalendar } from './AvailabilityCalendar';
 import { PaymentStep, type CreatedBooking } from './PaymentStep';
+
+/** The form checks (a big library) load when the guest starts filling the form, not with the page. */
+const loadValidation = () => import('@/lib/validation');
 
 type Step = 'details' | 'summary' | 'payment';
 const STEP_IDS: Step[] = ['details', 'summary', 'payment'];
@@ -118,15 +119,23 @@ export function Booking({
     e.preventDefault();
     setServerError('');
     const payload = { ...form, checkIn: checkIn ?? '', checkOut: checkOut ?? '' };
-    const parsed = bookingCreateSchema.safeParse(payload);
+    setSubmitting(true);
+    let parsed;
+    try {
+      parsed = (await loadValidation()).bookingCreateSchema.safeParse(payload);
+    } catch {
+      setServerError(t.errors.generic); // connection dropped while loading the checks
+      setSubmitting(false);
+      return;
+    }
     if (!parsed.success || !checkIn || !checkOut) {
       const fe: Record<string, string> = {};
       if (!parsed.success) for (const i of parsed.error.issues) fe[String(i.path[0])] ??= i.message;
       if (!checkIn || !checkOut) fe.dates = b.selectDates;
       setErrors(fe);
+      setSubmitting(false);
       return;
     }
-    setSubmitting(true);
     try {
       const res = await fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const data = await res.json().catch(() => ({}));
@@ -178,9 +187,8 @@ export function Booking({
           </ol>
         </div>
 
-        <AnimatePresence mode="wait">
           {step === 'details' && (
-            <motion.form key="details" onSubmit={submit} noValidate initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="mt-12 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
+            <form key="details" onSubmit={submit} onFocus={() => void loadValidation().catch(() => {})} noValidate className="animate-fade-up mt-12 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
               <div className="card p-5 sm:p-8">
                 <div className="flex items-center justify-between">
                   <h3 className="font-serif text-3xl">{b.chooseDates}</h3>
@@ -318,11 +326,11 @@ export function Booking({
                   {serverError && <p className="mt-3 text-sm text-coral-200" role="alert">{serverError}</p>}
                 </div>
               </div>
-            </motion.form>
+            </form>
           )}
 
           {step === 'summary' && created && (
-            <motion.div key="summary" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="card mx-auto mt-12 max-w-2xl p-6 sm:p-10">
+            <div key="summary" className="animate-fade-up card mx-auto mt-12 max-w-2xl p-6 sm:p-10">
               <p className="eyebrow">{b.bookingId} {created.booking.bookingCode}</p>
               <h3 className="mt-3 font-serif text-4xl">{b.summary}</h3>
               <dl className="mt-6 divide-y divide-ink/10 text-sm">
@@ -342,15 +350,14 @@ export function Booking({
                 {b.proceed}
                 <span className="btn-dot"><Icon name="arrow" className="h-3.5 w-3.5" /></span>
               </button>
-            </motion.div>
+            </div>
           )}
 
           {step === 'payment' && created && (
-            <motion.div key="payment" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="mt-12">
+            <div key="payment" className="animate-fade-up mt-12">
               <PaymentStep booking={created.booking} onBack={() => setStep('summary')} />
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
       </div>
     </section>
   );

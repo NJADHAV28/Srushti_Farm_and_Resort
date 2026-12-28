@@ -12,8 +12,8 @@ import { SITE } from './content';
  * Bump LEGAL_VERSION whenever the meaning changes: each online booking stores the version the
  * guest accepted (bookings.consent_version).
  */
-export const LEGAL_VERSION = '2026-12-19';
-export const LEGAL_UPDATED = '19 December 2026';
+export const LEGAL_VERSION = '2026-12-28';
+export const LEGAL_UPDATED = '28 December 2026';
 
 export type LegalKind = 'privacy' | 'terms' | 'cookies';
 
@@ -52,6 +52,7 @@ function privacy({ settings }: Ctx): LegalSection[] {
         [
           'When you book: your name, mobile number, email address, check-in and check-out dates, number of guests, the extras you choose and anything you write in "Special requests".',
           'When you pay the advance by UPI: the UPI transaction reference (UTR) you enter. The payment itself happens in your UPI app — we never see your bank account, card or UPI PIN.',
+          'When you send a review on this website: your name, your city if you give it, your rating and your text. We show them publicly on this website only after you agree and we have read the review. Reviews you write on Google are handled by Google.',
           'When you call or WhatsApp us: the details you share in that conversation.',
           'For security: your IP address, used for a short time to block abuse (for example, too many booking attempts). These counters are deleted within a day.',
           'On your own device: your language, light/dark theme and cookie choice (see the Cookie Policy).',

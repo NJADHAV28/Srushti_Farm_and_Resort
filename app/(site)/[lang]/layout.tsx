@@ -1,16 +1,22 @@
 import type { Metadata } from 'next';
+import { Mukta, Tiro_Devanagari_Marathi } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { getSiteContent } from '@/server/data';
 import { SITE } from '@/lib/content';
 import { getDictionary, isLocale, LOCALES, localePath, type Locale } from '@/lib/i18n';
 import { siteUrl as siteUrlFromEnv } from '@/lib/placeholder';
-import { I18nProvider } from '@/components/i18n/I18nProvider';
+import { EnglishProvider } from '@/components/i18n/EnglishProvider';
+import { MarathiProvider } from '@/components/i18n/MarathiProvider';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { ScrollProgress, WhatsAppFab } from '@/components/layout/Effects';
 import { CookieBanner } from '@/components/legal/CookieBanner';
+
+// Marathi pages only: English pages used to download these just to draw the ₹ sign.
+const displayMr = Tiro_Devanagari_Marathi({ subsets: ['devanagari'], weight: '400', variable: '--font-display-mr', display: 'swap', preload: false });
+const bodyMr = Mukta({ subsets: ['devanagari'], weight: ['400', '600'], variable: '--font-body-mr', display: 'swap', preload: false });
 
 export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
@@ -85,18 +91,20 @@ export default async function SiteLayout({ children, params }: Props) {
     makesOffer: { '@type': 'Offer', name: 'Group package (up to 10 guests)', price: pricing.groupPrice, priceCurrency: 'INR', unitText: 'per night' },
   };
 
+  const Provider = lang === 'mr' ? MarathiProvider : EnglishProvider;
+
   return (
-    <I18nProvider lang={lang}>
-      <div lang={lang === 'mr' ? 'mr' : 'en'}>
+    <Provider>
+      <div lang={lang} className={lang === 'mr' ? `${displayMr.variable} ${bodyMr.variable} font-sans` : undefined}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
         <SmoothScroll />
         <ScrollProgress />
         <Navbar contact={contact} />
         <main id="main">{children}</main>
         <Footer contact={contact} lang={lang} />
-        <WhatsAppFab number={contact.whatsapp} />
+        <WhatsAppFab number={contact.whatsapp} lang={lang} />
         <CookieBanner />
       </div>
-    </I18nProvider>
+    </Provider>
   );
 }

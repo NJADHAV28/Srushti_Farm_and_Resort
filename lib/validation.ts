@@ -168,7 +168,18 @@ export const upiSettingsSchema = z.object({
   password: z.string().min(1, 'Enter your admin password').max(128),
 });
 
+/** Only real Google addresses: this link is shown to guests and printed as a QR code. */
+export const isGoogleReviewUrl = (v: string) => {
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && !u.username && !u.port && (/^(?:[a-z]+\.)?google\.(?:com|co\.in)$/.test(u.hostname) || ['g.page', 'g.co', 'goo.gl', 'maps.app.goo.gl', 'share.google'].includes(u.hostname));
+  } catch {
+    return false;
+  }
+};
+
 export const settingsUpdateSchema = z.object({
+  reviews: z.object({ googleUrl: z.string().trim().max(500).refine(isGoogleReviewUrl, 'Paste a Google link, like https://g.page/r/…/review') }).optional(),
   pricing: pricingSchema.optional(),
   addons: z.array(addonSchema).max(20).optional(),
   contact: contactSchema.optional(),
@@ -247,6 +258,16 @@ export const testimonialSchema = z.object({
   bodyMr: cleanText(1800).optional().default(''),
   stayDate: z.union([z.literal(''), isoDate]).optional().default(''),
   published: z.boolean().default(true),
+});
+
+/** Review sent in by a guest on /review. Always saved unpublished. */
+export const guestReviewSchema = z.object({
+  guestName: cleanText(80).pipe(z.string().min(2, 'Please enter your name')),
+  location: cleanText(80).optional().default(''),
+  rating: z.number().int().min(1, 'Please choose a star rating').max(5),
+  body: cleanText(1200).pipe(z.string().min(10, 'Please write at least a sentence')),
+  website: z.string().max(0).optional(), // honeypot
+  consent: z.literal(true, { error: 'Please agree to your review being shown on the website' }),
 });
 
 export type BookingCreateInput = z.infer<typeof bookingCreateSchema>;

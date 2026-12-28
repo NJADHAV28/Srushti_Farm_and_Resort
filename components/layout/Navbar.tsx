@@ -84,7 +84,9 @@ export function Navbar({ contact }: { contact?: Contact }) {
       setActive('');
       return;
     }
-    const onScroll = () => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
       const mid = window.innerHeight * 0.45;
       let current = 'home';
       for (const id of SECTIONS) {
@@ -93,9 +95,16 @@ export function Navbar({ contact }: { contact?: Contact }) {
       }
       setActive(current);
     };
-    onScroll();
+    // At most once per drawn frame, so scrolling stays smooth on slow phones.
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, [onHome]);
 
   // Phones / tablets: keep the highlighted pill visible in the sideways-scrolling row.

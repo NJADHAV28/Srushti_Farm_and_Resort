@@ -1,13 +1,12 @@
-'use client';
 import Image from 'next/image';
+import { getDictionary, type Locale } from '@/lib/i18n';
 import { Icon } from '@/components/ui/Icon';
-import { useT } from '@/components/i18n/I18nProvider';
 
 const ORDER = ['pool', 'kids', 'lawn', 'swing', 'dining', 'bonfire', 'music', 'games', 'wifi', 'parking'] as const;
 
 /** What's included: a pool photo next to a plain two-column list of amenities. */
-export function Amenities({ poolImage }: { poolImage?: { url: string; alt: string }; gardenImage?: { url: string; alt: string } }) {
-  const t = useT();
+export function Amenities({ poolImage, lang }: { poolImage?: { url: string; alt: string }; lang: Locale }) {
+  const t = getDictionary(lang);
   const item = (id: string) => t.amenities.items[id] ?? [id, ''];
 
   return (

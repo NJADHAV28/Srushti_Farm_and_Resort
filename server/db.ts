@@ -24,8 +24,12 @@ function create(): Sql {
     return postgres(env.databaseUrl, {
       // Workers: a small client per request (sockets cannot be shared between requests).
       max: onWorkers ? 3 : Number(process.env.DB_POOL_MAX ?? 5),
-      idle_timeout: onWorkers ? 5 : 20,
+      // Opening a connection takes over a second when the database is far away, so an always-running
+      // server keeps it for 10 minutes; Workers and Vercel pause between requests and must let go sooner.
+      idle_timeout: onWorkers ? 5 : process.env.VERCEL ? 20 : 600,
       connect_timeout: 10,
+      // Wait at most 1 s before reconnecting (the driver's default grows to 20 s, which made pages hang).
+      backoff: (retries: number) => Math.min(0.05 * 2 ** retries, 1),
       prepare: false,
       ssl: /localhost|127\.0\.0\.1/.test(env.databaseUrl) || process.env.DB_SSL === 'false' ? false : 'require',
       transform: { undefined: null },

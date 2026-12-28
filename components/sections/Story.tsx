@@ -1,13 +1,12 @@
-'use client';
 import Image from 'next/image';
-import { useT } from '@/components/i18n/I18nProvider';
+import { getDictionary, type Locale } from '@/lib/i18n';
 import manifest from '@/lib/media-manifest.json';
 
 const blur = (url: string) => (manifest as Record<string, { blurDataURL: string }>)[url]?.blurDataURL;
 
 /** About the farm: text + key facts on the left, two photos on the right. */
-export function Story({ images }: { images: { url: string; alt: string }[] }) {
-  const t = useT();
+export function Story({ images, lang }: { images: { url: string; alt: string }[]; lang: Locale }) {
+  const t = getDictionary(lang);
   const [a, b] = images;
   return (
     <section id="story" className="section" aria-labelledby="story-title">

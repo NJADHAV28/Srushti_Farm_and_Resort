@@ -32,6 +32,7 @@ export async function readSettings(): Promise<SiteSettings> {
     contact: { ...DEFAULT_SETTINGS.contact, ...(map.contact ?? {}) },
     policies: { ...DEFAULT_SETTINGS.policies, ...(map.policies ?? {}) },
     hero: { ...DEFAULT_SETTINGS.hero, ...(map.hero ?? {}) },
+    reviews: { ...DEFAULT_SETTINGS.reviews, ...(map.reviews ?? {}) },
   };
 }
 
@@ -68,12 +69,20 @@ export async function loadGallery(): Promise<GalleryImage[]> {
   });
 }
 
-export async function loadTestimonials(includeHidden = false): Promise<Testimonial[]> {
+export async function loadTestimonials(): Promise<Testimonial[]> {
   return safe<Testimonial[]>('testimonials', [], async () =>
     db()<Testimonial[]>`
       select id, guest_name as "guestName", location, rating, body, body_mr as "bodyMr", to_char(stay_date, 'YYYY-MM-DD') as "stayDate", published
-      from testimonials where ${includeHidden} or published order by created_at desc limit 50`,
+      from testimonials where published order by created_at desc limit 24`,
   );
+}
+
+/** Every review for the admin panel, new ones from guests first. */
+export async function loadAllReviews(): Promise<Testimonial[]> {
+  return db()<Testimonial[]>`
+    select id, guest_name as "guestName", location, rating, body, body_mr as "bodyMr", to_char(stay_date, 'YYYY-MM-DD') as "stayDate", published,
+           source, (source = 'website' and reviewed_at is null) as pending
+    from testimonials order by (source = 'website' and reviewed_at is null) desc, created_at desc limit 300`;
 }
 
 async function loadSiteContent(settingsFrom: () => Promise<SiteSettings> = loadSettings) {
@@ -88,7 +97,9 @@ async function loadSiteContent(settingsFrom: () => Promise<SiteSettings> = loadS
 }
 
 // Throws when settings cannot be read, so default prices are never kept in the cache.
-const cachedSiteContent = unstable_cache(() => loadSiteContent(readSettings), ['site-content-v1'], { tags: [SITE_TAG], revalidate: 300 });
+const cachedSiteContent = unstable_cache(() => loadSiteContent(readSettings), ['site-content-v2'], { tags: [SITE_TAG], revalidate: 300 });
+
+const BUILT_IN: Awaited<ReturnType<typeof loadSiteContent>> = { settings: DEFAULT_SETTINGS, menu: DEFAULT_MENU, rooms: DEFAULT_ROOMS, gallery: DEFAULT_GALLERY, testimonials: [] };
 
 async function siteContentWithCache() {
   if (!hasDb()) return loadSiteContent();
@@ -96,6 +107,8 @@ async function siteContentWithCache() {
     return await cachedSiteContent();
   } catch (err) {
     console.error('[data] site content failed, using fallback:', (err as Error).message);
+    // Database unreachable: show the built-in content now instead of making visitors wait for more attempts.
+    if ((err as Error).name !== 'PostgresError') return BUILT_IN;
     return loadSiteContent();
   }
 }

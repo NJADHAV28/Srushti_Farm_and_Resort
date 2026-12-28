@@ -1,23 +1,22 @@
 'use client';
 import { createContext, useContext } from 'react';
-import { getDictionary, localePath, type Dictionary, type Locale } from '@/lib/i18n';
+import type { Dictionary } from '@/lib/i18n-en';
+import { localePath, type Locale } from '@/lib/i18n-shared';
 
-const Ctx = createContext<Locale>('en');
-
-/** Only the locale crosses the server→client boundary; dictionaries (which contain functions) are imported client-side. */
-export function I18nProvider({ lang, children }: { lang: Locale; children: React.ReactNode }) {
-  return <Ctx.Provider value={lang}>{children}</Ctx.Provider>;
-}
+/** Filled by EnglishProvider / MarathiProvider, which each bring only their own language. */
+export const I18nContext = createContext<{ lang: Locale; t: Dictionary | null }>({ lang: 'en', t: null });
 
 export function useLang(): Locale {
-  return useContext(Ctx);
+  return useContext(I18nContext).lang;
 }
 
 export function useT(): Dictionary {
-  return getDictionary(useContext(Ctx));
+  const { t } = useContext(I18nContext);
+  if (!t) throw new Error('useT() needs EnglishProvider or MarathiProvider above it');
+  return t;
 }
 
 export function useLocalePath() {
-  const lang = useContext(Ctx);
+  const lang = useLang();
   return (path: string) => localePath(lang, path);
 }

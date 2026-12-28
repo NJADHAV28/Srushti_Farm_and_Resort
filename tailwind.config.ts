@@ -63,6 +63,8 @@ const config: Config = {
         glow: '0 6px 16px -6px rgba(67,37,12,.55)',
       },
       keyframes: {
+        'fade-in': { from: { opacity: '0' } },
+        'fade-up': { from: { opacity: '0', transform: 'translateY(16px)' } },
         'scroll-dot': {
           '0%': { transform: 'translateY(0)', opacity: '1' },
           '80%': { transform: 'translateY(14px)', opacity: '0' },
@@ -70,6 +72,8 @@ const config: Config = {
         },
       },
       animation: {
+        'fade-in': 'fade-in .3s ease-out',
+        'fade-up': 'fade-up .35s ease-out',
         'scroll-dot': 'scroll-dot 1.8s ease-in-out infinite',
       },
     },

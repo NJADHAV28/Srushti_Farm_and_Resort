@@ -8,7 +8,7 @@ export const PATCH = handler(async (req: Request, { params }: Ctx) => {
   await requireAdmin();
   const id = z.uuid().parse((await params).id);
   const { published } = await parseBody(req, z.object({ published: z.boolean() }));
-  await db()`update testimonials set published = ${published} where id = ${id}`;
+  await db()`update testimonials set published = ${published}, reviewed_at = now() where id = ${id}`;
   revalidateSite();
   return json({ ok: true });
 });

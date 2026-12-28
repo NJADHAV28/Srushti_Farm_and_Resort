@@ -35,16 +35,16 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
 
   return (
     <>
-      <Hero image={heroImage} />
-      <Story images={storyImages} />
-      <RoomTour rooms={rooms} />
-      <Amenities poolImage={pick('pool')} gardenImage={pick('lawn', 1) ?? pick('lawn')} />
+      <Hero image={heroImage} lang={lang} />
+      <Story images={storyImages} lang={lang} />
+      <RoomTour rooms={rooms} lang={lang} />
+      <Amenities poolImage={pick('pool')} lang={lang} />
       <Gallery images={gallery} />
       <Pricing pricing={settings.pricing} />
       <MenuBook items={menu} />
-      <BookingCta pricing={settings.pricing} image={pick('lawn')} />
+      <BookingCta pricing={settings.pricing} image={pick('lawn')} lang={lang} />
       <Testimonials items={testimonials} lang={lang} />
-      <Faq policies={settings.policies} />
+      <Faq policies={settings.policies} lang={lang} />
       <Location contact={settings.contact} />
     </>
   );

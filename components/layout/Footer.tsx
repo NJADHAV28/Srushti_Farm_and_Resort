@@ -22,6 +22,7 @@ export function Footer({ contact, lang }: { contact: Contact; lang: Locale }) {
     { href: `${localePath(lang, '/')}#pricing`, label: t.nav.pricing },
     { href: `${localePath(lang, '/')}#menu`, label: t.nav.menu },
     { href: localePath(lang, '/book'), label: t.nav.booking },
+    { href: localePath(lang, '/review'), label: t.reviews.write },
   ];
 
   return (

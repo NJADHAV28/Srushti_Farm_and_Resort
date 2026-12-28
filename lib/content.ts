@@ -6,6 +6,9 @@
 import { DEFAULT_PRICING } from './pricing';
 import type { GalleryImage, MenuItem, Room, SiteSettings } from './types';
 
+/** The farm's own Google Maps listing: opens the "write a review" box. Can be changed in Admin → Reviews. */
+export const DEFAULT_GOOGLE_REVIEW_URL = 'https://search.google.com/local/writereview?placeid=ChIJmf54AABVwDsR5zl4ASSZHHI';
+
 export const SITE = {
   name: 'Srushti Farm & Resort',
   shortName: 'Srushti Farm',
@@ -92,6 +95,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       'Guests are responsible for any damage to property or furnishings.',
     ],
   },
+  reviews: { googleUrl: DEFAULT_GOOGLE_REVIEW_URL },
   hero: {
     videoMp4: '/media/video/hero-1080.mp4',
     videoWebm: '/media/video/hero-1080.webm',

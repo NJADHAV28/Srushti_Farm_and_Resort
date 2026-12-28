@@ -1,16 +1,14 @@
-'use client';
 import Link from 'next/link';
 import Image from 'next/image';
 import { formatINR, type PricingConfig } from '@/lib/pricing';
+import { getDictionary, localePath, type Locale } from '@/lib/i18n';
 import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
 import { Magnetic } from '@/components/ui/Magnetic';
-import { useLocalePath, useT } from '@/components/i18n/I18nProvider';
 
 /** The only booking element on the homepage — opens the full booking page (/book). */
-export function BookingCta({ pricing, image }: { pricing: PricingConfig; image?: { url: string; alt: string } }) {
-  const t = useT();
-  const lp = useLocalePath();
+export function BookingCta({ pricing, image, lang }: { pricing: PricingConfig; image?: { url: string; alt: string }; lang: Locale }) {
+  const t = getDictionary(lang);
   const b = t.booking;
   return (
     <section id="booking" aria-labelledby="booking-cta-title">
@@ -37,7 +35,7 @@ export function BookingCta({ pricing, image }: { pricing: PricingConfig; image?:
               ))}
             </ul>
             <Magnetic className="mt-8">
-              <Link href={lp('/book')} className="btn-cream group !px-8 !py-4 text-base">
+              <Link href={localePath(lang, '/book')} className="btn-cream group !px-8 !py-4 text-base">
                 {b.ctaButton}
                 <span className="btn-dot !bg-wine-900 !text-cream-50"><Icon name="arrow" className="h-3.5 w-3.5" /></span>
               </Link>

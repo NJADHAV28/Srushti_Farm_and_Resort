@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     page('/', '/mr', 1),
     page('/book', '/mr/book', 0.9),
+    page('/review', '/mr/review', 0.5),
     page('/privacy', '/mr/privacy', 0.3),
     page('/terms', '/mr/terms', 0.3),
     page('/cookies', '/mr/cookies', 0.3),

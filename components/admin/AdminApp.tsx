@@ -1,16 +1,21 @@
 'use client';
 import { useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { Icon } from '@/components/ui/Icon';
 import { api, inr } from './api';
 import { BarChart, OccupancyStrip, chartVars } from './Charts';
-import { BookingsTab } from './BookingsTab';
-import { CalendarTab } from './CalendarTab';
-import { SettingsTab, AccountTab } from './SettingsTab';
-import { MenuTab } from './MenuTab';
-import { MediaTab } from './MediaTab';
-import { ReviewsTab } from './ReviewsTab';
 import { ShareBookingLink } from './ShareBookingLink';
+
+// Each tab downloads when it is first opened, so the panel itself opens quickly.
+const loading = () => <p className="text-muted">Loading…</p>;
+const BookingsTab = dynamic(() => import('./BookingsTab').then((m) => m.BookingsTab), { loading });
+const CalendarTab = dynamic(() => import('./CalendarTab').then((m) => m.CalendarTab), { loading });
+const SettingsTab = dynamic(() => import('./SettingsTab').then((m) => m.SettingsTab), { loading });
+const AccountTab = dynamic(() => import('./SettingsTab').then((m) => m.AccountTab), { loading });
+const MenuTab = dynamic(() => import('./MenuTab').then((m) => m.MenuTab), { loading });
+const MediaTab = dynamic(() => import('./MediaTab').then((m) => m.MediaTab), { loading });
+const ReviewsTab = dynamic(() => import('./ReviewsTab').then((m) => m.ReviewsTab), { loading });
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: 'star' },
@@ -25,7 +30,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id'];
 
 type Stats = {
-  kpi: { revenueThisMonth: number; revenue12m: number; upcomingStays: number; pendingVerification: number; pendingPayment: number; totalBookings: number; occupancyThisMonth: number };
+  kpi: { revenueThisMonth: number; revenue12m: number; upcomingStays: number; pendingVerification: number; pendingPayment: number; totalBookings: number; occupancyThisMonth: number; newReviews: number };
   revenueDaily: { date: string; amount: number }[];
   revenueMonthly: { month: string; amount: number }[];
   occupancyMonthly: { month: string; booked: number; pending: number; days: number }[];
@@ -57,6 +62,12 @@ function Overview({ go }: { go: (t: TabId) => void }) {
         <button type="button" onClick={() => go('bookings')} className="flex w-full items-center gap-3 rounded-2xl border border-[#4a62c4]/40 bg-[#4a62c4]/10 p-4 text-left text-sm">
           <Icon name="qr" className="h-5 w-5 shrink-0" />
           <span><b>{k.pendingVerification}</b> UPI payment{k.pendingVerification > 1 ? 's' : ''} waiting for verification → open Bookings</span>
+        </button>
+      )}
+      {k.newReviews > 0 && (
+        <button type="button" onClick={() => go('reviews')} className="flex w-full items-center gap-3 rounded-2xl border border-coral-400/50 bg-coral-400/10 p-4 text-left text-sm">
+          <Icon name="star" className="h-5 w-5 shrink-0" />
+          <span><b>{k.newReviews}</b> new guest review{k.newReviews > 1 ? 's' : ''} to read → open Reviews</span>
         </button>
       )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

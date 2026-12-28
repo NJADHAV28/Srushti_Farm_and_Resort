@@ -52,6 +52,10 @@ export type Testimonial = {
   bodyMr?: string | null;
   stayDate: string | null;
   published: boolean;
+  /** Admin panel only */
+  source?: 'admin' | 'website';
+  /** Sent in on the website and not yet looked at by the owner (admin panel only) */
+  pending?: boolean;
 };
 
 export type Contact = { phone: string; whatsapp: string; email: string; instagram: string; address: string };
@@ -64,6 +68,7 @@ export type SiteSettings = {
   contact: Contact;
   policies: Policies;
   hero: HeroMedia;
+  reviews: { googleUrl: string };
 };
 
 export type BookingStatus = 'pending_payment' | 'pending_verification' | 'paid' | 'confirmed' | 'cancelled' | 'expired';

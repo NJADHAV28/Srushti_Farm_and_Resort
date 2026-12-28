@@ -1,6 +1,6 @@
 # Srushti Farm & Resort — website, booking engine & admin
 
-Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind · React Three Fiber 9 · GSAP + ScrollTrigger · Lenis · Framer Motion · zod 4 · Supabase Postgres (or the built-in local database) · UPI advance payments · Resend. **English + मराठी.** `npm audit`: 0 vulnerabilities.
+Next.js 16 (App Router, Turbopack) · React 19 · TypeScript · Tailwind · zod 4 (animations are plain CSS, no animation library) · Supabase Postgres (or the built-in local database) · UPI advance payments · Resend. **English + मराठी.** `npm audit`: 0 vulnerabilities.
 
 Live sections: cinematic hero → **3D scroll-driven room tour** → amenities → gallery → pricing + live calculator → flip-book menu → live booking (calendar → details → price summary → payment → confirmation) → reviews → FAQ & house rules → map → footer. Hidden admin console for bookings, UPI verification, availability, prices, menu, photos/video, reviews, revenue & occupancy charts and password changes.
 
@@ -11,7 +11,7 @@ Live sections: cinematic hero → **3D scroll-driven room tour** → amenities �
 ```
 app/
   layout.tsx                    fonts (Fraunces + Manrope, Tiro Devanagari Marathi + Mukta), theme bootstrap
-  (site)/[lang]/layout.tsx      per-language metadata/hreflang, navbar, footer, Lenis, cursor, JSON-LD
+  (site)/[lang]/layout.tsx      per-language metadata/hreflang, navbar, footer, JSON-LD
   (site)/[lang]/page.tsx        the single-page experience ("/" = English, "/mr" = Marathi)
   (site)/[lang]/booking/[id]/   booking confirmation page (private UUID link)
   sfr-console/                  INTERNAL admin route — only reachable via ADMIN_PATH (proxy rewrite)
@@ -21,7 +21,7 @@ components/
   i18n/      I18nProvider (useT / useLang), LanguageToggle (EN | मराठी)
   layout/    Navbar (floating pill), Footer, ThemeToggle, SmoothScroll, Effects (progress bar, cursor, intro, WhatsApp)
   sections/  Hero, Story (+ Marquee), Amenities (bento), Gallery, Pricing, MenuBook, Testimonials, Faq, Location
-  tour/      RoomTour (GSAP pin + overlay), TourScene (R3F WebGL corridor), TourCarousel (fallbacks), RoomInfo
+  tour/      RoomTour
   booking/   Booking (flow), AvailabilityCalendar, PaymentStep (UPI advance: intent link / QR + UTR)
   admin/     AdminLogin, AdminApp (+ charts), Bookings/Calendar/Settings/Menu/Media/Reviews tabs
 lib/
@@ -49,7 +49,7 @@ tests/pricing.test.ts
 | `menu_items` | name, description, category, price, veg flag, image, available, sort |
 | `rooms` | panels shown in the 3D tour |
 | `gallery_images` | photos with alt text & area (`rooms / pool / lawn / dining / exterior`) |
-| `testimonials` | real guest reviews only (section hidden until one is published) |
+| `testimonials` | real guest reviews: added in the admin panel or sent by guests on `/review` (saved unpublished until the owner publishes them) |
 | `admin_users`, `login_attempts` | bcrypt hash + token version; brute-force lockout |
 | `payment_events` | (legacy, unused) |
 
@@ -158,6 +158,14 @@ Push to GitHub or run `npm run hostinger:zip`, then create a Node.js app in hPan
 ## 8. Performance & accessibility
 
 - Three.js is code-split and only loaded when the tour approaches the viewport; rendering pauses off-screen; phones get DPR ≤ 1.5, no MSAA, 5 panels, 640 px textures, fewer particles. Depth-of-field is faked with mip-level texture bias (no post-processing pass).
-- `prefers-reduced-motion`: no Lenis, no intro, no video/Ken Burns, tour becomes a static swipe list. Devices without WebGL / low memory / Save-Data get the CSS-3D carousel.
+- `prefers-reduced-motion`: animations are switched off.
 - Google Map iframe is injected only when the section is near the viewport.
 - Skip link, focus rings, labelled controls, alt text on every photo, keyboard-operable calendar, carousel, menu, accordion and lightbox.
+
+## Guest reviews and printable QR codes
+- Guests review the farm at `/review` (Marathi: `/mr/review`), on Google Maps or on the website.
+- **Admin → Reviews** has two QR codes to print or download, the Google review link, and the reviews waiting for approval.
+- The website QR code uses `NEXT_PUBLIC_SITE_URL`. While that is a placeholder or a local address, printing it is blocked.
+
+## Speed
+`npm run dev` compiles pages while you wait and is always slow. To see the real speed: `npm run build`, then `npm start`.

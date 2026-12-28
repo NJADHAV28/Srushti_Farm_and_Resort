@@ -1,17 +1,14 @@
 import type { Metadata, Viewport } from 'next';
-import { Cinzel, Cormorant_Garamond, Fraunces, Manrope, Mukta, Tiro_Devanagari_Marathi } from 'next/font/google';
+import { Cinzel, Cormorant_Garamond, Fraunces, Manrope } from 'next/font/google';
 import { siteUrl as siteUrlFromEnv } from '@/lib/placeholder';
 import './globals.css';
 
-// Latin display + body, and Devanagari companions. Each CSS font stack lists both, so Marathi
-// glyphs automatically fall through to the Devanagari face.
+// Latin faces. The Devanagari ones are added only on Marathi pages (app/(site)/[lang]/layout.tsx).
 const display = Fraunces({ subsets: ['latin'], variable: '--font-display', display: 'swap' });
 // Header / hero lettering: classic capitals (SRUSHTI · FARM & RESORT) and an italic for "Stay • Relax • Enjoy".
 const caps = Cinzel({ subsets: ['latin'], weight: ['600'], variable: '--font-caps', display: 'swap' });
 const script = Cormorant_Garamond({ subsets: ['latin'], weight: ['500'], style: ['italic'], variable: '--font-script', display: 'swap' });
 const body = Manrope({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
-const displayMr = Tiro_Devanagari_Marathi({ subsets: ['devanagari'], weight: '400', variable: '--font-display-mr', display: 'swap', preload: false });
-const bodyMr = Mukta({ subsets: ['devanagari'], weight: ['400', '600'], variable: '--font-body-mr', display: 'swap', preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrlFromEnv()),
@@ -33,7 +30,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('sfr-theme');if(
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${caps.variable} ${script.variable} ${body.variable} ${displayMr.variable} ${bodyMr.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${caps.variable} ${script.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

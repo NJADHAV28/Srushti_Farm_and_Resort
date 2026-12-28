@@ -1,6 +1,5 @@
 'use client';
-import { useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
 import { formatINR, quoteStay, type PricingConfig } from '@/lib/pricing';
 import { addDays, nightsBetween, todayIST } from '@/lib/dates';
 import { useRouter } from 'next/navigation';
@@ -15,12 +14,19 @@ export function Pricing({ pricing }: { pricing: PricingConfig }) {
   const lp = useLocalePath();
   const router = useRouter();
   const p = t.pricing;
-  const today = todayIST();
   const [guests, setGuests] = useState(pricing.groupSize);
-  const [checkIn, setCheckIn] = useState(addDays(today, 7));
-  const [checkOut, setCheckOut] = useState(addDays(today, 8));
+  // Filled in the browser: the page is cached, so a date rendered on the server could be days old.
+  const [today, setToday] = useState('');
+  const [checkIn, setCheckIn] = useState('');
+  const [checkOut, setCheckOut] = useState('');
+  useEffect(() => {
+    const now = todayIST();
+    setToday(now);
+    setCheckIn(addDays(now, 7));
+    setCheckOut(addDays(now, 8));
+  }, []);
 
-  const nights = Math.max(1, nightsBetween(checkIn, checkOut) || 1);
+  const nights = checkIn && checkOut ? Math.max(1, nightsBetween(checkIn, checkOut) || 1) : 1;
   const quote = useMemo(() => quoteStay(guests, Math.min(nights, pricing.maxNights), pricing), [guests, nights, pricing]);
 
   const plans = [
@@ -114,11 +120,11 @@ export function Pricing({ pricing }: { pricing: PricingConfig }) {
               <div className="mt-6 grid grid-cols-2 gap-3">
                 <label className="text-sm">
                   <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider opacity-70">{p.checkIn}</span>
-                  <input type="date" min={today} value={checkIn} onChange={(e) => { const v = e.target.value; if (!v) return; setCheckIn(v); if (checkOut <= v) setCheckOut(addDays(v, 1)); }} className="w-full rounded-2xl border border-wine-900/15 bg-cream-50 px-4 py-3 text-wine-950" />
+                  <input type="date" min={today || undefined} value={checkIn} onChange={(e) => { const v = e.target.value; if (!v) return; setCheckIn(v); if (checkOut <= v) setCheckOut(addDays(v, 1)); }} className="w-full rounded-2xl border border-wine-900/15 bg-cream-50 px-4 py-3 text-wine-950" />
                 </label>
                 <label className="text-sm">
                   <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider opacity-70">{p.checkOut}</span>
-                  <input type="date" min={addDays(checkIn, 1)} max={addDays(checkIn, pricing.maxNights)} value={checkOut} onChange={(e) => e.target.value && setCheckOut(e.target.value)} className="w-full rounded-2xl border border-wine-900/15 bg-cream-50 px-4 py-3 text-wine-950" />
+                  <input type="date" min={checkIn ? addDays(checkIn, 1) : undefined} max={checkIn ? addDays(checkIn, pricing.maxNights) : undefined} value={checkOut} onChange={(e) => e.target.value && setCheckOut(e.target.value)} className="w-full rounded-2xl border border-wine-900/15 bg-cream-50 px-4 py-3 text-wine-950" />
                 </label>
               </div>
             </div>
@@ -127,9 +133,9 @@ export function Pricing({ pricing }: { pricing: PricingConfig }) {
                 <div className="flex justify-between"><dt className="text-cream-100/70">{p.perNight}</dt><dd className="tabular-nums">{formatINR(quote.perNight)}</dd></div>
                 <div className="flex justify-between"><dt className="text-cream-100/70">{p.nights}</dt><dd className="tabular-nums">× {quote.nights}</dd></div>
                 {quote.groupCapApplied && (
-                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-xl bg-peach-300/15 px-3 py-2 text-xs text-peach-200">
+                  <p className="animate-fade-in rounded-xl bg-peach-300/15 px-3 py-2 text-xs text-peach-200">
                     {p.capApplied(formatINR(guests * pricing.perPersonRate - pricing.groupPrice))}
-                  </motion.p>
+                  </p>
                 )}
               </dl>
               <div className="mt-8">

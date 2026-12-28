@@ -1,9 +1,8 @@
-'use client';
 import Image from 'next/image';
-import { useT } from '@/components/i18n/I18nProvider';
+import { getDictionary, type Locale } from '@/lib/i18n';
 import manifest from '@/lib/media-manifest.json';
 
-type Props = { image: { url: string; alt: string; width?: number | null; height?: number | null } | null };
+type Props = { image: { url: string; alt: string; width?: number | null; height?: number | null } | null; lang: Locale };
 
 const WARM = '[filter:sepia(.22)_saturate(1.4)_brightness(1.14)_contrast(1.02)]';
 
@@ -21,8 +20,8 @@ function Leaf() {
 }
 
 /** Homepage hero: the farmhouse photo with SRUSHTI · FARM & RESORT · Stay • Relax • Enjoy. */
-export function Hero({ image }: Props) {
-  const t = useT();
+export function Hero({ image, lang }: Props) {
+  const t = getDictionary(lang);
 
   return (
     <section
@@ -39,8 +38,12 @@ export function Hero({ image }: Props) {
           quality={80}
           placeholder={blur(image.url) ? 'blur' : 'empty'}
           blurDataURL={blur(image.url)}
-          className="object-cover object-[50%_20%] max-md:scale-110 max-md:[filter:blur(12px)_sepia(.3)_saturate(1.6)_brightness(1.3)] md:object-[62%_70%] md:[filter:sepia(.22)_saturate(1.4)_brightness(1.14)_contrast(1.02)] lg:object-[50%_78%]"
+          className="object-cover max-md:hidden md:object-[62%_70%] md:[filter:sepia(.22)_saturate(1.4)_brightness(1.14)_contrast(1.02)] lg:object-[50%_78%]"
         />
+      )}
+      {/* phones: a tiny blurred copy (already in the page, a few hundred bytes) fills the space above the photo */}
+      {image && blur(image.url) && (
+        <div className="absolute inset-0 scale-110 bg-cover bg-[50%_20%] [filter:blur(12px)_sepia(.3)_saturate(1.6)_brightness(1.3)] md:hidden" style={{ backgroundImage: `url(${blur(image.url)})` }} aria-hidden />
       )}
       {/* phones: the whole photo, full width, never cropped — fades into the blurred copy at the top */}
       {image && (

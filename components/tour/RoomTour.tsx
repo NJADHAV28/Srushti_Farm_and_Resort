@@ -1,16 +1,12 @@
-'use client';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Room } from '@/lib/types';
-import { localize } from '@/lib/i18n';
+import { getDictionary, localePath, localize, type Locale } from '@/lib/i18n';
 import { Icon } from '@/components/ui/Icon';
-import { useLang, useLocalePath, useT } from '@/components/i18n/I18nProvider';
 
 /** "The spaces": a simple grid of every room / pavilion with its photo, description and amenities. */
-export function RoomTour({ rooms }: { rooms: Room[] }) {
-  const t = useT();
-  const lang = useLang();
-  const lp = useLocalePath();
+export function RoomTour({ rooms, lang }: { rooms: Room[]; lang: Locale }) {
+  const t = getDictionary(lang);
 
   return (
     <section id="tour" className="section border-t border-ink/10" aria-labelledby="tour-title">
@@ -41,7 +37,7 @@ export function RoomTour({ rooms }: { rooms: Room[] }) {
                     ))}
                   </ul>
                   <Link
-                    href={`${lp('/book')}?room=${encodeURIComponent(name)}`}
+                    href={`${localePath(lang, '/book')}?room=${encodeURIComponent(name)}`}
                     className="mt-auto inline-flex items-center gap-1.5 pt-5 text-sm font-semibold text-accent hover:underline"
                   >
                     {t.tour.bookThis} <Icon name="arrow" className="h-4 w-4" />

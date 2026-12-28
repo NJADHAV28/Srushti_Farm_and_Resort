@@ -1,12 +1,11 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { GalleryImage } from '@/lib/types';
 import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
 import { useLang, useT } from '@/components/i18n/I18nProvider';
-import { localize } from '@/lib/i18n';
+import { localize } from '@/lib/i18n-shared';
 import manifest from '@/lib/media-manifest.json';
 
 const CATS = ['all', 'rooms', 'pool', 'lawn', 'dining', 'exterior'] as const;
@@ -23,7 +22,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export function Gallery({ images }: { images: GalleryImage[] }) {
   const t = useT();
   const lang = useLang();
-  const reduce = useReducedMotion();
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(matchMedia('(prefers-reduced-motion: reduce)').matches), []);
   const alt = (g: GalleryImage) => localize(g, 'alt', lang);
   const [cat, setCat] = useState<Cat>('all');
   const [active, setActive] = useState(0);
@@ -219,19 +219,17 @@ export function Gallery({ images }: { images: GalleryImage[] }) {
       </div>
 
       {/* Viewer */}
-      <AnimatePresence>
         {viewer != null && shown[viewer] && (
-          <motion.div
+          <div
             ref={dialog}
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={t.gallery.viewer}
-            className="fixed inset-0 z-[70] flex flex-col bg-wine-950/95 text-cream-50 outline-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+            className="animate-fade-in fixed inset-0 z-[70] flex flex-col bg-wine-950/95 text-cream-50 outline-none"
+            onTouchStart={(e) => {
+              touch.current = e.touches[0].clientX;
+            }}
             onTouchEnd={(e) => {
               if (touch.current == null) return;
               const dx = e.changedTouches[0].clientX - touch.current;
@@ -246,9 +244,9 @@ export function Gallery({ images }: { images: GalleryImage[] }) {
               </button>
             </div>
             <div className="relative flex-1">
-              <motion.div key={shown[viewer].id} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35 }} className="absolute inset-4 sm:inset-x-20">
+              <div key={shown[viewer].id} className="animate-fade-in absolute inset-4 sm:inset-x-20">
                 <Image src={shown[viewer].url} alt={alt(shown[viewer])} fill sizes="100vw" className="object-contain" />
-              </motion.div>
+              </div>
               <button type="button" className="absolute left-3 top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 hover:bg-white/20 sm:grid" onClick={() => step(-1)} aria-label={t.gallery.prev}>
                 <Icon name="arrowLeft" />
               </button>
@@ -271,9 +269,8 @@ export function Gallery({ images }: { images: GalleryImage[] }) {
                 </button>
               ))}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </section>
   );
 }

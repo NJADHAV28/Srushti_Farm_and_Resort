@@ -5,7 +5,7 @@ import { env } from '@/server/env';
 import { addDays, nightsBetween, todayIST } from '@/lib/dates';
 import { advanceFor, quoteStay, type Quote } from '@/lib/pricing';
 import { readSettings } from '@/server/data';
-import type { BookingRow } from '@/lib/types';
+import type { BookingRow, SiteSettings } from '@/lib/types';
 
 export const ACTIVE_STATUSES = ['pending_payment', 'pending_verification', 'paid', 'confirmed'] as const;
 
@@ -54,18 +54,19 @@ export async function expireStaleHolds(sql = db()) {
  * or blocked by the admin. Returned as plain lists of YYYY-MM-DD — the public calendar never sees guest data.
  */
 export async function getUnavailableNights(from: string, to: string) {
-  const sql = db();
-  await expireStaleHolds(sql);
-  const booked = await sql<{ day: string }[]>`
-    select distinct d::date::text as day
+  // One query (the database can be ~100 ms away). Holds that ran out are skipped here and marked
+  // expired by the next booking or admin action.
+  const rows = await db()<{ day: string; blocked: boolean }[]>`
+    select distinct d::date::text as day, false as blocked
     from bookings b, generate_series(b.check_in, b.check_out - 1, interval '1 day') d
-    where b.status::text in ${sql(ACTIVE_STATUSES as unknown as string[])}
+    where b.status in ('pending_payment','pending_verification','paid','confirmed')
+      and not (b.status = 'pending_payment' and coalesce(b.hold_expires_at < now(), false))
       and b.stay && daterange(${from}::date, ${to}::date, '[)')
       and d >= ${from}::date and d < ${to}::date
+    union all
+    select day::text, true from blocked_dates where day >= ${from}::date and day < ${to}::date
     order by day`;
-  const blocked = await sql<{ day: string }[]>`
-    select day::text as day from blocked_dates where day >= ${from}::date and day < ${to}::date order by day`;
-  return { booked: booked.map((r) => r.day), blocked: blocked.map((r) => r.day) };
+  return { booked: rows.filter((r) => !r.blocked).map((r) => r.day), blocked: rows.filter((r) => r.blocked).map((r) => r.day) };
 }
 
 export type SlotConflict = { kind: 'booking' | 'blocked'; code?: string; name?: string; source?: string; status?: string; from: string; to: string; reason?: string | null };
@@ -74,15 +75,16 @@ export type SlotConflict = { kind: 'booking' | 'blocked'; code?: string; name?: 
 export async function findConflicts(checkIn: string, checkOut: string, excludeId?: string): Promise<SlotConflict[]> {
   const sql = db();
   await expireStaleHolds(sql);
-  const bookings = await sql<{ code: string; name: string; source: string; status: string; from: string; to: string }[]>`
+  const bookingsQ = sql<{ code: string; name: string; source: string; status: string; from: string; to: string }[]>`
     select booking_code as code, name, source, status::text as status, check_in::text as "from", check_out::text as "to"
     from bookings
     where status::text in ${sql(ACTIVE_STATUSES as unknown as string[])}
       and stay && daterange(${checkIn}::date, ${checkOut}::date, '[)')
       and (${excludeId ?? null}::uuid is null or id <> ${excludeId ?? null}::uuid)
     order by check_in`;
-  const blocked = await sql<{ day: string; reason: string | null }[]>`
+  const blockedQ = sql<{ day: string; reason: string | null }[]>`
     select day::text as day, reason from blocked_dates where day >= ${checkIn}::date and day < ${checkOut}::date order by day`;
+  const [bookings, blocked] = await Promise.all([bookingsQ, blockedQ]);
   return [
     ...bookings.map((b) => ({ kind: 'booking' as const, ...b })),
     ...blocked.map((d) => ({ kind: 'blocked' as const, from: d.day, to: addDays(d.day, 1), reason: d.reason })),
@@ -91,9 +93,9 @@ export async function findConflicts(checkIn: string, checkOut: string, excludeId
 
 export async function buildQuote(
   input: { checkIn: string; checkOut: string; guests: number; addons: string[] },
-  opts: { admin?: boolean } = {},
+  opts: { admin?: boolean; settings?: SiteSettings } = {},
 ): Promise<Quote> {
-  const settings = await readSettings();
+  const settings = opts.settings ?? (await readSettings());
   const nights = nightsBetween(input.checkIn, input.checkOut);
   const today = todayIST();
   if (input.checkIn < (opts.admin ? addDays(today, -1) : today)) throw new BookingError('Check-in date is in the past');
@@ -142,10 +144,10 @@ type OfflineOptions = {
  *  3. The `bookings_no_overlap` EXCLUDE constraint makes an overlap impossible at the DB level.
  */
 export async function createBooking(input: NewBooking, offline?: OfflineOptions): Promise<{ booking: BookingRow; quote: Quote }> {
-  const quote = await buildQuote(input, { admin: Boolean(offline) });
-  const settings = offline ? null : await readSettings();
+  const settings = await readSettings();
+  const quote = await buildQuote(input, { admin: Boolean(offline), settings });
   const total = offline?.totalOverride ?? quote.total;
-  const advance = offline ? Math.min(offline.amountPaid, total) : advanceFor(total, settings!.pricing);
+  const advance = offline ? Math.min(offline.amountPaid, total) : advanceFor(total, settings.pricing);
   const sql = db();
 
   try {

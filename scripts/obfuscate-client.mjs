@@ -28,6 +28,8 @@ const MAX_BYTES = 450 * 1024; // vendor bundles are bigger than this
 // Strings that only appear in our own code.
 const APP_MARKERS = ['/api/bookings', '/api/admin', '/api/availability', 'sfr-theme', 'Srushti', 'सृष्टी', 'booking-title', 'srushti'];
 
+const TEXT_MARKERS = ['Kind words from our guests', 'आमच्या पाहुण्यांचे शब्द'];
+
 const options = {
   compact: true,
   simplify: true,
@@ -36,7 +38,7 @@ const options = {
   renameGlobals: false,
   stringArray: true,
   stringArrayEncoding: ['base64'],
-  stringArrayThreshold: 0.6,
+  stringArrayThreshold: 0.35,
   stringArrayRotate: true,
   stringArrayShuffle: true,
   stringArrayIndexShift: true,
@@ -78,7 +80,9 @@ for (const file of files) {
   const code = fs.readFileSync(file, 'utf8');
   if (code.startsWith(MARK)) continue; // already obfuscated
   const isApp = APP_MARKERS.some((m) => code.includes(m));
-  if (!isApp || code.length > MAX_BYTES) {
+  // Interface texts are readable on the page anyway; scrambling them only makes the site slower.
+  const isTexts = TEXT_MARKERS.some((m) => code.includes(m)) && !code.includes('/api/');
+  if (!isApp || isTexts || code.length > MAX_BYTES) {
     skippedVendor++;
     continue;
   }

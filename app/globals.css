@@ -4,6 +4,8 @@
 
 /* ── Design tokens ─────────────────────────────────────────────── */
 :root {
+  --font-display-mr: Georgia;      /* replaced by real Devanagari fonts on Marathi pages */
+  --font-body-mr: system-ui;
   --bg: 251 246 238;        /* warm cream page */
   --surface: 255 253 248;   /* cards */
   --paper: 247 236 222;     /* #F7ECDE cream bands */
@@ -28,11 +30,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: auto; /* Lenis handles smoothing */
 }
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
 
 body {
   @apply bg-bg font-sans text-ink antialiased;
@@ -114,7 +112,22 @@ body {
 .arch { border-radius: 999px 999px 2rem 2rem; }
 
 
+/* Home page: the browser skips layout and painting of sections until they are nearly on screen.
+   Not the gallery: its full-screen photo viewer must not be confined to the section. */
+#main > section:nth-of-type(n + 3):not(#gallery) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Page progress line: drawn by the browser itself; simply absent where scroll timelines are unsupported */
+.scroll-progress { transform: scaleX(0); }
+@supports (animation-timeline: scroll()) {
+  .scroll-progress { animation: scroll-progress linear both; animation-timeline: scroll(root); }
+}
+@keyframes scroll-progress { to { transform: scaleX(1); } }
+
 /* Menu book */
+.turn-next { animation: turn-next .45s cubic-bezier(.2, .8, .3, 1); }
+.turn-prev { animation: turn-prev .45s cubic-bezier(.2, .8, .3, 1); }
+@keyframes turn-next { from { transform: rotateY(60deg) translateX(40px); opacity: 0; } }
+@keyframes turn-prev { from { transform: rotateY(-60deg) translateX(-40px); opacity: 0; } }
 .book-page { backface-visibility: hidden; transform-style: preserve-3d; }
 .leader { background-image: radial-gradient(circle, rgb(var(--ink) / 0.3) 1px, transparent 1.2px); background-size: 6px 6px; background-position: bottom; background-repeat: repeat-x; }
 
@@ -139,3 +152,27 @@ section[id] { scroll-margin-top: 104px; }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Printed review QR codes (Admin → Reviews): only the poster is printed, always dark on white */
+.print-sheet { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body:has(> .print-sheet) { background: #fff !important; }
+  body:has(> .print-sheet) > *:not(.print-sheet) { display: none !important; }
+  .print-sheet { display: block; background: #fff; color: #3a1f0a; }
+  .print-poster { box-sizing: border-box; display: flex; height: 296mm; flex-direction: column; align-items: center; justify-content: center; padding: 12mm; text-align: center; break-inside: avoid; }
+  .print-poster img { width: 130mm; height: 130mm; margin: 8mm 0 6mm; }
+  .print-name { font-family: Georgia, serif; font-size: 20pt; color: #7a4a22; }
+  .print-title { margin-top: 4mm; font-family: Georgia, serif; font-size: 34pt; line-height: 1.15; }
+  .print-title-mr { margin-top: 2mm; font-size: 20pt; }
+  .print-hint { font-size: 14pt; }
+  .print-link { margin-top: 2mm; font-size: 12pt; color: #7a4a22; }
+  .print-two .print-poster { height: 148mm; padding: 5mm 12mm; }
+  .print-two .print-poster + .print-poster { border-top: .3mm dashed #b9a48c; }
+  .print-two img { width: 76mm; height: 76mm; margin: 3mm 0 2mm; }
+  .print-two .print-name { font-size: 14pt; }
+  .print-two .print-title { margin-top: 1mm; font-size: 24pt; }
+  .print-two .print-title-mr { margin-top: 0; font-size: 15pt; }
+  .print-two .print-hint { font-size: 11pt; }
+  .print-two .print-link { margin-top: 0; font-size: 10pt; }
+}

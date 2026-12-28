@@ -173,6 +173,21 @@ export async function notifyUpiChanged(change: { from: string; to: string; payee
   }
 }
 
+/** A guest sent a review on the website; it waits for the owner. Never throws. */
+export async function notifyNewReview(r: { name: string; rating: number; body: string }): Promise<void> {
+  try {
+    const s = await loadNotifySettings();
+    const title = 'New guest review';
+    const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+    await Promise.all([
+      s.email ? sendEmail(s.email, `${title} · ${r.name}`, layout(title, `<p><b>${esc(r.name)}</b> ${stars}</p><p style="white-space:pre-wrap">${esc(r.body)}</p><p>It is not public yet. Open Admin → Reviews to publish it.</p>`)) : null,
+      s.whatsapp ? sendWhatsApp(s.whatsapp, `⭐ *${title}*\n${r.name} ${stars}\n${r.body.slice(0, 600)}\n\nNot public yet: publish it in Admin → Reviews.`) : null,
+    ]);
+  } catch (err) {
+    console.error('[notify] review alert failed', (err as Error).message);
+  }
+}
+
 /** What the admin panel shows about the alert setup (no secrets). */
 export async function notifyStatus() {
   const s = await loadNotifySettings();

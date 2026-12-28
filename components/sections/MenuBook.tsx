@@ -1,13 +1,12 @@
 'use client';
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MENU_CATEGORIES } from '@/lib/content';
 import { formatINR } from '@/lib/pricing';
 import type { MenuItem } from '@/lib/types';
 import { Reveal } from '@/components/ui/Reveal';
 import { useLang, useT } from '@/components/i18n/I18nProvider';
-import { localize } from '@/lib/i18n';
+import { localize } from '@/lib/i18n-shared';
 
 type Diet = 'all' | 'veg' | 'nonveg';
 
@@ -24,12 +23,12 @@ function DietMark({ veg }: { veg: boolean }) {
 
 /** A two-page "menu card" book. Choosing a chapter turns the right-hand page in 3D. */
 export function MenuBook({ items }: { items: MenuItem[] }) {
-  const reduce = useReducedMotion();
   const t = useT();
   const lang = useLang();
   const cats = MENU_CATEGORIES.filter((c) => items.some((i) => i.category === c.id));
   const [cat, setCat] = useState<string>(cats[0]?.id ?? 'starters');
   const [dir, setDir] = useState(1);
+  const [turned, setTurned] = useState(false); // no animation on first view
   const [diet, setDiet] = useState<Diet>('all');
 
   const list = useMemo(
@@ -39,6 +38,7 @@ export function MenuBook({ items }: { items: MenuItem[] }) {
   const choose = (id: string) => {
     setDir(cats.findIndex((c) => c.id === id) > cats.findIndex((c) => c.id === cat) ? 1 : -1);
     setCat(id);
+    setTurned(true);
   };
   const label = t.menu.cats[cat] ?? '';
 
@@ -88,17 +88,10 @@ export function MenuBook({ items }: { items: MenuItem[] }) {
 
             {/* Right page: turns in 3D */}
             <div className="relative min-h-[460px] bg-cream-50 text-charcoal-900 dark:bg-[#f7ecde]">
-              <AnimatePresence mode="wait" initial={false} custom={dir}>
-                <motion.div
-                  key={`${cat}-${diet}`}
-                  custom={dir}
-                  className="book-page absolute inset-0 origin-left overflow-y-auto p-6 sm:p-10"
-                  initial={reduce ? { opacity: 0 } : { rotateY: dir > 0 ? 75 : -75, opacity: 0, x: dir > 0 ? 40 : -40 }}
-                  animate={reduce ? { opacity: 1 } : { rotateY: 0, opacity: 1, x: 0 }}
-                  exit={reduce ? { opacity: 0 } : { rotateY: dir > 0 ? -60 : 60, opacity: 0, x: dir > 0 ? -30 : 30 }}
-                  transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
-                  style={{ transformStyle: 'preserve-3d' }}
-                >
+              <div
+                key={`${cat}-${diet}`}
+                className={`book-page absolute inset-0 origin-left overflow-y-auto p-6 sm:p-10 ${turned ? (dir > 0 ? 'turn-next' : 'turn-prev') : ''}`}
+              >
                   <div className="flex items-baseline justify-between border-b border-charcoal-900/15 pb-4">
                     <h3 className="font-serif text-4xl">{label}</h3>
                     <span className="text-xs uppercase tracking-widest2 text-charcoal-900/50">{t.menu.prices}</span>
@@ -126,8 +119,7 @@ export function MenuBook({ items }: { items: MenuItem[] }) {
                     <p className="mt-10 text-center text-charcoal-900/60">{t.menu.none(diet === 'veg')}</p>
                   )}
                   <p className="mt-6 text-xs text-charcoal-900/50">{t.menu.note}</p>
-                </motion.div>
-              </AnimatePresence>
+              </div>
               <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-black/15 to-transparent" aria-hidden />
             </div>
           </div>

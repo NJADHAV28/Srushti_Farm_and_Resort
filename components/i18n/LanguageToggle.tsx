@@ -1,6 +1,6 @@
 'use client';
 import { usePathname, useRouter } from 'next/navigation';
-import { localePath, type Locale } from '@/lib/i18n';
+import { localePath, type Locale } from '@/lib/i18n-shared';
 import { useLang, useT } from './I18nProvider';
 
 /** Path without the /mr prefix (proxy serves English unprefixed). */

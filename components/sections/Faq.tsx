@@ -1,38 +1,25 @@
-'use client';
-import { useId, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import type { Policies } from '@/lib/types';
 import { Icon } from '@/components/ui/Icon';
 import { Reveal } from '@/components/ui/Reveal';
-import { useLang, useT } from '@/components/i18n/I18nProvider';
+import { getDictionary, type Locale } from '@/lib/i18n';
 
+/** <details> opens and closes without any JavaScript. */
 function Item({ q, children, defaultOpen = false }: { q: string; children: React.ReactNode; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
-  const id = useId();
   return (
-    <div className="border-b border-ink/10">
-      <h3>
-        <button type="button" className="group flex w-full items-center gap-5 py-6 text-left" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-          <span className="flex-1 font-serif text-xl sm:text-2xl">{q}</span>
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-all duration-300 ${open ? 'rotate-45 border-ink bg-ink text-bg' : 'border-ink/15 group-hover:border-ink'}`}>
-            <Icon name="plus" className="h-4 w-4" />
-          </span>
-        </button>
-      </h3>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div id={id} role="region" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden">
-            <div className="pb-6 pl-10 pr-14 text-[15px] leading-relaxed text-muted">{children}</div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <details className="group border-b border-ink/10" open={defaultOpen}>
+      <summary className="flex cursor-pointer list-none items-center gap-5 py-6 text-left [&::-webkit-details-marker]:hidden">
+        <h3 className="flex-1 font-serif text-xl sm:text-2xl">{q}</h3>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-ink/15 transition-all duration-300 group-open:rotate-45 group-open:border-ink group-open:bg-ink group-open:text-bg group-hover:border-ink">
+          <Icon name="plus" className="h-4 w-4" />
+        </span>
+      </summary>
+      <div className="animate-fade-in pb-6 pl-10 pr-14 text-[15px] leading-relaxed text-muted">{children}</div>
+    </details>
   );
 }
 
-export function Faq({ policies }: { policies: Policies }) {
-  const t = useT();
-  const lang = useLang();
+export function Faq({ policies, lang }: { policies: Policies; lang: Locale }) {
+  const t = getDictionary(lang);
   const f = t.faq;
   const rules = lang === 'mr' && policies.rulesMr?.length ? policies.rulesMr : policies.rules;
   const cancellation = lang === 'mr' && policies.cancellationMr ? policies.cancellationMr : policies.cancellation;

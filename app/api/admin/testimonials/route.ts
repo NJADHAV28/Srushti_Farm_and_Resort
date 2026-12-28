@@ -1,5 +1,5 @@
 import { db } from '@/server/db';
-import { loadTestimonials } from '@/server/data';
+import { loadAllReviews } from '@/server/data';
 import { testimonialSchema } from '@/lib/validation';
 import { handler, json, parseBody, requireAdmin, revalidateSite } from '@/server/api';
 
@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export const GET = handler(async () => {
   await requireAdmin();
-  return json({ testimonials: await loadTestimonials(true) });
+  return json({ testimonials: await loadAllReviews() });
 });
 
 /** POST — add a REAL guest review (the public section stays hidden until at least one exists). */

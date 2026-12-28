@@ -2,7 +2,7 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import { ZodError, type ZodTypeAny, type z } from 'zod';
-import { db, hasDb, onWorkers } from '@/server/db';
+import { db, hasDb, onWorkers, PG, pgCode } from '@/server/db';
 import { BookingError } from '@/server/bookings';
 import { getAdminFromCookies, type AdminUser } from '@/server/auth/admin';
 import { SITE_TAG } from '@/server/data';
@@ -38,6 +38,10 @@ export function handler<A extends unknown[]>(fn: (...args: A) => Promise<Respons
       }
       if (err instanceof HttpError) return json({ error: err.message }, err.status);
       if (err instanceof BookingError) return json({ error: err.message, code: err.code }, err.status);
+      const code = pgCode(err);
+      if (code === PG.undefinedColumn || code === PG.undefinedTable) {
+        console.error('[api] The database is older than the website code. Run `npm run db:migrate`, then try again.');
+      }
       console.error('[api] unhandled error', err);
       return json({ error: 'Something went wrong. Please try again.' }, 500);
     }

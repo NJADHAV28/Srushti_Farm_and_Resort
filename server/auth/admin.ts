@@ -31,10 +31,12 @@ export async function ensureAdminUser(): Promise<void> {
   await sql`insert into admin_users (username, password_hash) values (${env.adminUsername}, ${hash}) on conflict (username) do nothing`;
 }
 
+/** Capitals don't matter in the username (phone keyboards change them); the password stays exact. */
 export async function findAdmin(username: string): Promise<AdminUser | null> {
   const [row] = await db()<AdminUser[]>`
     select id, username, password_hash as "passwordHash", token_version as "tokenVersion"
-    from admin_users where username = ${username}`;
+    from admin_users where lower(username) = lower(${username})
+    order by (username = ${username}) desc limit 1`;
   return row ?? null;
 }
 

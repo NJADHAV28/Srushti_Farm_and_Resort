@@ -98,6 +98,8 @@ export function db(): Sql {
 export const PG = {
   exclusionViolation: '23P01',
   uniqueViolation: '23505',
+  undefinedColumn: '42703',
+  undefinedTable: '42P01',
 } as const;
 
 export function pgCode(err: unknown): string | undefined {
